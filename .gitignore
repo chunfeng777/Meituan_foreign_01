@@ -1,0 +1,17 @@
+node_modules/
+dist/
+unpackage/
+.env*
+!.env.example
+*.log
+*.tsbuildinfo
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+project.private.config.json
+apps/server/src/generated/
+coverage/
+.DS_Store
+.idea/

@@ -1,0 +1,12 @@
+{
+  "compilerOptions": {
+    "strict": true,
+    "types": [],
+    "lib": [
+      "ES2022"
+    ]
+  },
+  "include": [
+    "openapi.d.ts"
+  ]
+}

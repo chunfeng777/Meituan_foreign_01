@@ -1,0 +1,206 @@
+generator client {
+  provider            = "prisma-client"
+  moduleFormat        = "cjs"
+  importFileExtension = ""
+  output              = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Merchant {
+  financeCases FinanceCase[]
+  statements MerchantStatement[]
+  publicId Int @unique @default(autoincrement())
+  id             String            @id @default(uuid())
+  name           String
+  account        String            @unique
+  passwordHash   String
+  enabled        Boolean           @default(true)
+  open           Boolean           @default(false)
+  vouchers       MerchantVoucher[]
+  sessions       MerchantSession[]
+  orders         MerchantOrder[]
+  catalogVersion Int               @default(0)
+  categories     Json              @default("[]")
+  products       MerchantProduct[]
+}
+
+model MerchantProduct {
+  zoneId Int @default(0)
+  contacts Json @default("[]")
+  publicId Int @unique @default(autoincrement())
+  id          String    @id @default(uuid())
+  merchantId  String
+  merchant    Merchant  @relation(fields: [merchantId], references: [id])
+  name        String
+  kind        String
+  category    String
+  description String
+  image       String
+  price       Int
+  original    Int
+  stock       Int
+  groups      Json
+  listed      Boolean
+  review      String    @default("NONE")
+  soldUntil   DateTime?
+  position    Int
+  updatedAt   DateTime  @updatedAt
+
+  @@index([merchantId, position])
+}
+
+model MerchantSession {
+  hash       String   @id
+  merchantId String
+  merchant   Merchant @relation(fields: [merchantId], references: [id])
+  expiresAt  DateTime
+
+  @@index([expiresAt])
+}
+
+enum Stage {
+  NEW
+  COOKING
+  READY
+  PICKUP
+  DELIVERING
+  DONE
+}
+
+enum Fulfillment {
+  DELIVERY
+  PICKUP
+}
+
+model MerchantOrder {
+  id           String      @id @default(uuid())
+  merchantId   String
+  merchant     Merchant    @relation(fields: [merchantId], references: [id])
+  summary      String
+  amountCents  Int
+  mode         Fulfillment
+  state        Stage       @default(NEW)
+  onlinePaidAt DateTime?
+  pickupHash   String?
+  attempts     Int         @default(0)
+  blockedUntil DateTime?
+  createdAt    DateTime    @default(now())
+  completedAt  DateTime?
+
+  @@index([merchantId, state, createdAt])
+  @@index([merchantId, completedAt])
+}
+
+model MerchantVoucher {
+  id String @id @default(uuid())
+  merchantId String
+  merchant Merchant @relation(fields: [merchantId], references: [id])
+  codeHash String @unique
+  title String
+  quantity Int
+  amountCents Int
+  terms String
+  validFrom DateTime
+  validUntil DateTime
+  refund String @default("NONE")
+  usedAt DateTime?
+  operator String @default("")
+  @@index([merchantId, validUntil])
+}
+
+model HomeTile {
+  id Int @id
+  name String
+  icon String
+  color String
+  action String
+  categoryId Int?
+  position Int
+  page Int
+  section String?
+  enabled Boolean @default(true)
+}
+
+model AppUser {
+  id String @id @default(uuid())
+  appId String
+  openId String
+  enabled Boolean @default(true)
+  createdAt DateTime @default(now())
+  sessions AppSession[]
+  addresses DeliveryAddress[]
+  @@unique([appId, openId])
+}
+
+model AppSession {
+  hash String @id
+  userId String
+  user AppUser @relation(fields:[userId],references:[id],onDelete:Cascade)
+  expiresAt DateTime
+  @@index([userId, expiresAt])
+}
+
+model DeliveryAddress {
+  id String @id @default(uuid())
+  userId String
+  user AppUser @relation(fields:[userId],references:[id],onDelete:Cascade)
+  requestId String
+  fingerprint String
+  recipient String
+  phone String
+  zoneId Int
+  detail String
+  isDefault Boolean @default(false)
+  createdAt DateTime @default(now())
+  deleted Boolean @default(false)
+  @@unique([userId, requestId])
+  @@index([userId, deleted, createdAt])
+}
+
+model FinanceCase {
+ id String @id @default(uuid())
+ merchantId String
+ merchant Merchant @relation(fields:[merchantId], references:[id])
+ target String
+ title String
+ kind String
+ status String
+ reason String
+ evidence String @default("")
+ reply String @default("")
+ amountCents Int @default(0)
+ usedAt DateTime?
+ createdAt DateTime @default(now())
+ updatedAt DateTime @updatedAt
+ @@index([merchantId,target])
+}
+model MerchantStatement {
+ id String @id @default(uuid())
+ merchantId String
+ merchant Merchant @relation(fields:[merchantId],references:[id])
+ period String
+ currency String
+ status String @default("OPEN")
+ paidAt DateTime?
+ proof String @default("")
+ feedback String @default("")
+ response String @default("")
+ lines StatementLine[]
+ @@unique([merchantId,period,currency])
+}
+model StatementLine {
+ id String @id @default(uuid())
+ statementId String
+ statement MerchantStatement @relation(fields:[statementId],references:[id])
+ source String
+ channel String
+ goods Int
+ delivery Int
+ commission Int
+ refund Int
+ adjustment Int
+ @@index([statementId])
+}

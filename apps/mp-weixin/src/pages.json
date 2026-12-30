@@ -1,0 +1,169 @@
+{
+  "pages": [
+    {
+      "path": "pages/index/index",
+      "style": {
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/deals/index",
+      "style": {
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/food/index",
+      "style": {
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/local/index",
+      "style": {
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/mine/index",
+      "style": {
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/search/index",
+      "style": {
+        "navigationStyle": "custom"
+      }
+    }
+  ],
+  "subPackages": [
+    {
+      "root": "subpackages/food",
+      "pages": [
+        {
+          "path": "merchant/index",
+          "style": {
+            "navigationStyle": "custom"
+          }
+        },
+        {
+          "path": "dish/index",
+          "style": {
+            "navigationStyle": "custom"
+          }
+        },
+        {
+          "path": "checkout/index",
+          "style": {
+            "navigationStyle": "custom"
+          }
+        }
+      ]
+    },
+    {
+      "root": "subpackages/market",
+      "pages": [
+        {
+          "path": "product/index",
+          "style": {
+            "navigationStyle": "custom"
+          }
+        },
+        {
+          "path": "checkout/index",
+          "style": {
+            "navigationStyle": "custom"
+          }
+        }
+      ]
+    },
+    {
+      "root": "subpackages/deals",
+      "pages": [
+        {
+          "path": "merchant/index",
+          "style": {
+            "navigationStyle": "custom"
+          }
+        },
+        {
+          "path": "detail/index",
+          "style": {
+            "navigationStyle": "custom"
+          }
+        },
+        {
+          "path": "checkout/index",
+          "style": {
+            "navigationStyle": "custom"
+          }
+        },
+        {
+          "path": "coupons/index",
+          "style": {
+            "navigationStyle": "custom"
+          }
+        },
+        {
+          "path": "ticket/index",
+          "style": {
+            "navigationStyle": "custom"
+          }
+        }
+      ]
+    },
+    {
+      "root": "subpackages/service",
+      "pages": [
+        {
+          "path": "detail/index",
+          "style": {
+            "navigationStyle": "custom"
+          }
+        },
+        {
+          "path": "pharmacy-list/index",
+          "style": {
+            "navigationStyle": "custom"
+          }
+        },
+        {
+          "path": "pharmacy-detail/index",
+          "style": {
+            "navigationStyle": "custom"
+          }
+        },
+        {
+          "path": "pharmacy-checkout/index",
+          "style": {
+            "navigationStyle": "custom"
+          }
+        }
+      ]
+    },
+    {
+      "root": "subpackages/orders",
+      "pages": [
+        {
+          "path": "list/index",
+          "style": {
+            "navigationStyle": "custom"
+          }
+        },
+        {
+          "path": "detail/index",
+          "style": {
+            "navigationStyle": "custom"
+          }
+        }
+      ]
+    }
+  ],
+  "globalStyle": {
+    "navigationBarTextStyle": "black",
+    "navigationBarTitleText": "索马里华人生活圈",
+    "navigationBarBackgroundColor": "#FFDF28",
+    "backgroundColor": "#F7F7F4"
+  }
+}

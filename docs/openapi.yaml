@@ -1,0 +1,1593 @@
+openapi: 3.0.3
+info:
+  title: Local Life API
+  version: 0.6.0
+security:
+  - bearer: []
+paths:
+  /merchant/finance:
+    get: {"summary": "本店售后和结算记录", "responses": {"200": {"description": "最新本店记录", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/FinanceDesk"}}}}, "400": {"description": "字段无效", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}}, "401": {"description": "需要登录", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}}, "404": {"description": "单据不存在", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}}, "409": {"description": "状态或可退余额变化", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}}}}
+    post: {"summary": "提交售后或对账操作", "responses": {"200": {"description": "最新本店记录", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/FinanceDesk"}}}}, "400": {"description": "字段无效", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}}, "401": {"description": "需要登录", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}}, "404": {"description": "单据不存在", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}}, "409": {"description": "状态或可退余额变化", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}}}, "requestBody": {"required": true, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/FinanceAction"}, "example": {"action": "REFUND", "target": "a693d420-eb76-41d5-984d-d98ae4cdd320", "requestId": "858368a5-4096-42a9-9dfb-1ae103f48734", "reason": "商家缺货", "amountCents": 500}}}}}
+  /auth/wx-login:
+    post:
+      summary: 微信登录
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/WxLogin'}
+      responses:
+        "200":
+          description: 成功
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/UserLogin'}
+        "400":
+          description: 输入错误
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        "401":
+          description: 登录无效
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        "429":
+          description: 请求过于频繁
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        "503":
+          description: 微信服务不可用
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        "500":
+          description: 服务异常
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+  /auth/me:
+    get:
+      summary: 当前用户
+      responses:
+        "200":
+          description: 成功
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/UserSession'}
+        "400":
+          description: 输入错误
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        "401":
+          description: 登录无效
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        "500":
+          description: 服务异常
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+  /auth/logout:
+    post:
+      summary: 退出登录
+      responses:
+        "200":
+          description: 成功
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/UserLogout'}
+        "400":
+          description: 输入错误
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        "401":
+          description: 登录无效
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        "500":
+          description: 服务异常
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+  /addresses:
+    get:
+      summary: 我的收货地址
+      responses:
+        "200":
+          description: 成功
+          content:
+            application/json:
+              schema: {type: array, items: {$ref: '#/components/schemas/AddressView'}}
+        "400":
+          description: 输入错误
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        "401":
+          description: 登录无效
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        "500":
+          description: 服务异常
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+    post:
+      summary: 新增地址
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/AddressCreate'}
+      responses:
+        "200":
+          description: 成功
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/AddressView'}
+        "400":
+          description: 输入错误
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        "401":
+          description: 登录无效
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        "409":
+          description: 重复请求冲突
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        "500":
+          description: 服务异常
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+  /addresses/{id}:
+    get:
+      summary: 地址详情
+      parameters:
+        - {in: path, name: id, required: true, schema: {type: string, format: uuid}}
+      responses:
+        "200":
+          description: 成功
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/AddressView'}
+        "400":
+          description: 输入错误
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        "401":
+          description: 登录无效
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        "404":
+          description: 地址不可见
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        "500":
+          description: 服务异常
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+    put:
+      summary: 替换地址
+      parameters:
+        - {in: path, name: id, required: true, schema: {type: string, format: uuid}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/AddressFields'}
+      responses:
+        "200":
+          description: 成功
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/AddressView'}
+        "400":
+          description: 输入错误
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        "401":
+          description: 登录无效
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        "404":
+          description: 地址不可见
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        "500":
+          description: 服务异常
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+    delete:
+      summary: 删除地址
+      parameters:
+        - {in: path, name: id, required: true, schema: {type: string, format: uuid}}
+      responses:
+        "200":
+          description: 成功
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/UserLogout'}
+        "400":
+          description: 输入错误
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        "401":
+          description: 登录无效
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        "404":
+          description: 地址不可见
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        "500":
+          description: 服务异常
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+  /addresses/{id}/default:
+    put:
+      summary: 设为默认地址
+      parameters:
+        - {in: path, name: id, required: true, schema: {type: string, format: uuid}}
+      responses:
+        "200":
+          description: 成功
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/AddressView'}
+        "400":
+          description: 输入错误
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        "401":
+          description: 登录无效
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        "404":
+          description: 地址不可见
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        "500":
+          description: 服务异常
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+  /app/search:
+    get:
+      summary: 商品搜索
+      security: []
+      parameters:
+        - {in: query, name: q, required: true, schema: {type: string, minLength: 1, maxLength: 60}}
+        - {in: query, name: page, schema: {type: integer, minimum: 1, maximum: 10000, default: 1}}
+      responses:
+        "200":
+          description: 成功
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/AppPage'}
+        "400":
+          description: 参数非法
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        "500":
+          description: 内部错误
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+  /local-services:
+    get:
+      summary: 本地服务列表
+      security: []
+      parameters:
+        - {in: query, name: q, required: false, schema: {type: string, minLength: 1, maxLength: 60}}
+        - {in: query, name: page, schema: {type: integer, minimum: 1, maximum: 10000, default: 1}}
+        - {in: query, name: categoryId, schema: {type: integer, minimum: 0, maximum: 3}}
+        - {in: query, name: zoneId, schema: {type: integer, minimum: 1, maximum: 3}}
+        - {in: query, name: pricing, schema: {type: string, enum: [quoted, negotiable]}}
+      responses:
+        "200":
+          description: 成功
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/AppPage'}
+        "400":
+          description: 参数非法
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        "500":
+          description: 内部错误
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+  /local-services/{id}:
+    get:
+      summary: 本地服务详情
+      security: []
+      parameters:
+        - {in: path, name: id, required: true, schema: {type: integer, minimum: 1}}
+      responses:
+        "200":
+          description: 成功
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/LocalDetail'}
+        "400":
+          description: 参数非法
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        "404":
+          description: 未找到
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        "500":
+          description: 内部错误
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+  /app/home-config:
+    get:
+      security: []
+      summary: 首页配置
+      responses:
+        "200":
+          description: 成功
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/AppHome'}
+        "400":
+          description: 不接受查询参数
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        "500":
+          description: 服务异常
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+  /app/catalog:
+    get:
+      security: []
+      summary: 公开商品目录
+      responses:
+        "200":
+          description: 成功
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/AppCatalog'}
+        "400":
+          description: 不接受查询参数
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        "500":
+          description: 服务异常
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+  /merchant/orders:
+    get:
+      summary: 本店已支付订单
+      responses:
+        "200":
+          description: 成功
+          content:
+            application/json:
+              schema: {type: array, items: {$ref: '#/components/schemas/Order'}}
+        "400":
+          description: 输入格式错误
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Error"}
+        "401":
+          description: 请登录
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Error"}
+        "404":
+          description: 未找到本店券
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Error"}
+        "409":
+          description: 券状态不允许核销
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Error"}
+  /merchant/vouchers:
+    get:
+      summary: 本店团购券与核销记录
+      responses:
+        "200":
+          description: 成功
+          content:
+            application/json:
+              schema: {type: array, items: {$ref: '#/components/schemas/Voucher'}}
+        "400":
+          description: 输入格式错误
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Error"}
+        "401":
+          description: 请登录
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Error"}
+        "404":
+          description: 未找到本店券
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Error"}
+        "409":
+          description: 券状态不允许核销
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Error"}
+  /merchant/vouchers/lookup:
+    post:
+      summary: 查询待核销券
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: false, required: [code], properties: {code: {type: string, pattern: '^[A-Z0-9]{8,32}$', example: LEMON12345}}}
+      responses:
+        "200":
+          description: 成功
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Voucher'}
+        "400":
+          description: 输入格式错误
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Error"}
+        "401":
+          description: 请登录
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Error"}
+        "404":
+          description: 未找到本店券
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Error"}
+        "409":
+          description: 券状态不允许核销
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Error"}
+  /merchant/vouchers/redeem:
+    post:
+      summary: 确认单券核销
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: false, required: [code], properties: {code: {type: string, pattern: '^[A-Z0-9]{8,32}$', example: LEMON12345}}}
+      responses:
+        "200":
+          description: 成功
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Voucher'}
+        "400":
+          description: 输入格式错误
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Error"}
+        "401":
+          description: 请登录
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Error"}
+        "404":
+          description: 未找到本店券
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Error"}
+        "409":
+          description: 券状态不允许核销
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Error"}
+  /merchant/session:
+    post:
+      summary: 店主登录
+      responses:
+        "200":
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Session"
+        "400":
+          description: 输入或取餐码无效
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: 身份无效
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: 订单不存在或无权访问
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "409":
+          description: 状态冲突
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "429":
+          description: 请求过于频繁
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "500":
+          description: 服务错误
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Credentials"
+      security: []
+    delete:
+      summary: 撤销当前会话
+      responses:
+        "204":
+          description: 已退出
+        "400":
+          description: 输入或取餐码无效
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: 身份无效
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: 订单不存在或无权访问
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "409":
+          description: 状态冲突
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "429":
+          description: 请求过于频繁
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "500":
+          description: 服务错误
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /merchant/dashboard:
+    get:
+      summary: 本店今日统计和已支付待办
+      responses:
+        "200":
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Dashboard"
+        "400":
+          description: 输入或取餐码无效
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: 身份无效
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: 订单不存在或无权访问
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "409":
+          description: 状态冲突
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "429":
+          description: 请求过于频繁
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "500":
+          description: 服务错误
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /merchant/opening:
+    put:
+      summary: 切换本店营业状态
+      responses:
+        "200":
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Opening"
+        "400":
+          description: 输入或取餐码无效
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: 身份无效
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: 订单不存在或无权访问
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "409":
+          description: 状态冲突
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "429":
+          description: 请求过于频繁
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "500":
+          description: 服务错误
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Opening"
+  "/merchant/orders/{id}/actions":
+    post:
+      summary: 推进本店线上已付订单，collect 必填 code
+      responses:
+        "200":
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Order"
+        "400":
+          description: 输入或取餐码无效
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: 身份无效
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: 订单不存在或无权访问
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "409":
+          description: 状态冲突
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "429":
+          description: 请求过于频繁
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "500":
+          description: 服务错误
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Action"
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+  /merchant/catalog:
+    get:
+      summary: 本店目录
+      responses:
+        "200":
+          description: 本店目录
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Catalog"
+        "400":
+          description: 参数错误
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: 请登录
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: 商品不存在
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "409":
+          description: 版本冲突或操作受限
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "413":
+          description: 请求过大
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "500":
+          description: 服务异常
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /merchant/products:
+    put:
+      summary: 新建或替换本店商品，空 id 新建
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProductInput"
+      responses:
+        "200":
+          description: 本店目录
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Catalog"
+        "400":
+          description: 参数错误
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: 请登录
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: 商品不存在
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "409":
+          description: 版本冲突或操作受限
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "413":
+          description: 请求过大
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "500":
+          description: 服务异常
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /merchant/products/batch:
+    post:
+      summary: 原子批量操作
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BatchEdit"
+      responses:
+        "200":
+          description: 本店目录
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Catalog"
+        "400":
+          description: 参数错误
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: 请登录
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: 商品不存在
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "409":
+          description: 版本冲突或操作受限
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "413":
+          description: 请求过大
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "500":
+          description: 服务异常
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /merchant/categories:
+    put:
+      summary: 排序、增删、改名、显隐
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CategoryEdit"
+      responses:
+        "200":
+          description: 本店目录
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Catalog"
+        "400":
+          description: 参数错误
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: 请登录
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: 商品不存在
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "409":
+          description: 版本冲突或操作受限
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "413":
+          description: 请求过大
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "500":
+          description: 服务异常
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+components:
+  securitySchemes:
+    bearer:
+      type: http
+      scheme: bearer
+  schemas:
+    FinanceAction: {"type": "object", "additionalProperties": false, "required": ["action", "target", "reason", "amountCents", "requestId"], "properties": {"action": {"type": "string", "enum": ["REFUND", "AGREE", "REJECT", "REVERSE", "CONFIRM", "DISPUTE"]}, "target": {"type": "string", "format": "uuid"}, "reason": {"type": "string", "maxLength": 500}, "amountCents": {"type": "integer", "minimum": 0, "maximum": 2147483647}, "requestId": {"type": "string", "format": "uuid"}}}
+    FinanceCase: {"type": "object", "additionalProperties": false, "required": ["id", "target", "title", "kind", "status", "reason", "reply", "evidence", "createdAt", "updatedAt", "amountCents", "availableCents"], "properties": {"id": {"type": "string"}, "target": {"type": "string"}, "title": {"type": "string"}, "kind": {"type": "string"}, "status": {"type": "string"}, "reason": {"type": "string"}, "reply": {"type": "string"}, "evidence": {"type": "string"}, "createdAt": {"type": "string"}, "updatedAt": {"type": "string"}, "amountCents": {"type": "integer"}, "availableCents": {"type": "integer"}}}
+    StatementLine: {"type": "object", "additionalProperties": false, "required": ["source", "channel", "goods", "delivery", "commission", "refund", "adjustment", "net"], "properties": {"source": {"type": "string"}, "channel": {"type": "string"}, "goods": {"type": "integer"}, "delivery": {"type": "integer"}, "commission": {"type": "integer"}, "refund": {"type": "integer"}, "adjustment": {"type": "integer"}, "net": {"type": "integer"}}}
+    Statement: {"type": "object", "additionalProperties": false, "required": ["id", "period", "currency", "status", "paidAt", "proof", "feedback", "response", "lines"], "properties": {"id": {"type": "string"}, "period": {"type": "string"}, "currency": {"type": "string"}, "status": {"type": "string"}, "paidAt": {"type": "string"}, "proof": {"type": "string"}, "feedback": {"type": "string"}, "response": {"type": "string"}, "lines": {"type": "array", "items": {"$ref": "#/components/schemas/StatementLine"}}}}
+    FinanceDesk: {"type": "object", "additionalProperties": false, "required": ["cases", "statements"], "properties": {"cases": {"type": "array", "items": {"$ref": "#/components/schemas/FinanceCase"}}, "statements": {"type": "array", "items": {"$ref": "#/components/schemas/Statement"}}}}
+    WxLogin:
+      type: object
+      additionalProperties: false
+      required: [code]
+      properties:
+        code: {type: string, pattern: '^[A-Za-z0-9_-]{1,128}$', example: temporary_code}
+    UserSession:
+      type: object
+      additionalProperties: false
+      required: [userId, expiresAt]
+      properties:
+        userId: {type: string}
+        expiresAt: {type: string}
+    UserLogin:
+      type: object
+      additionalProperties: false
+      required: [userId, expiresAt, token]
+      properties:
+        userId: {type: string}
+        expiresAt: {type: string}
+        token: {type: string}
+    UserLogout:
+      type: object
+      additionalProperties: false
+      required: [ok]
+      properties:
+        ok: {type: boolean}
+    AddressFields:
+      type: object
+      additionalProperties: false
+      required: [recipient, phone, zoneId, detail]
+      properties:
+        recipient: {type: string, minLength: 1, maxLength: 50, example: 林女士}
+        phone: {type: string, pattern: '^\+[1-9][0-9]{6,14}$', example: '+252610000000'}
+        zoneId: {type: integer, minimum: 1, maximum: 3}
+        detail: {type: string, minLength: 1, maxLength: 200, example: 海湾公寓 201}
+    AddressCreate:
+      type: object
+      additionalProperties: false
+      required: [recipient, phone, zoneId, detail, requestId]
+      properties:
+        recipient: {type: string, minLength: 1, maxLength: 50, example: 林女士}
+        phone: {type: string, pattern: '^\+[1-9][0-9]{6,14}$', example: '+252610000000'}
+        zoneId: {type: integer, minimum: 1, maximum: 3}
+        detail: {type: string, minLength: 1, maxLength: 200, example: 海湾公寓 201}
+        requestId: {type: string, pattern: '^[a-zA-Z0-9_-]{16,64}$', example: address_request_001}
+    AddressView:
+      type: object
+      additionalProperties: false
+      required: [recipient, phone, zoneId, detail, id, isDefault]
+      properties:
+        recipient: {type: string, minLength: 1, maxLength: 50, example: 林女士}
+        phone: {type: string, pattern: '^\+[1-9][0-9]{6,14}$', example: '+252610000000'}
+        zoneId: {type: integer, minimum: 1, maximum: 3}
+        detail: {type: string, minLength: 1, maxLength: 200, example: 海湾公寓 201}
+        id: {type: string}
+        isDefault: {type: boolean}
+    AppPage:
+      type: object
+      required: [items, page, more]
+      additionalProperties: false
+      properties:
+        items: {type: array, items: {$ref: '#/components/schemas/AppItem'}}
+        page: {type: integer}
+        more: {type: boolean}
+    LocalDetail:
+      type: object
+      required: [item, contacts]
+      additionalProperties: false
+      properties:
+        item: {$ref: '#/components/schemas/AppItem'}
+        contacts:
+          type: array
+          items:
+            type: object
+            required: [channel,value]
+            additionalProperties: false
+            properties:
+              channel: {type: string, enum: [phone,wechat,qr,whatsapp,support]}
+              value: {type: string}
+    AppTile:
+      type: object
+      additionalProperties: false
+      required: [id, name, icon, color, action]
+      properties:
+        id: {type: integer}
+        name: {type: string}
+        icon: {type: string}
+        color: {type: string}
+        action: {type: string}
+        categoryId: {type: integer}
+    AppGroup:
+      type: object
+      additionalProperties: false
+      required: [title, items]
+      properties:
+        title: {type: string}
+        items: {type: array, items: {$ref: '#/components/schemas/AppTile'}}
+    AppHome:
+      type: object
+      additionalProperties: false
+      required: [regionName, tilePage1, tilePage2, directoryGroups, localCategoryTiles, zones, serviceCategories]
+      properties:
+        regionName: {type: string}
+        tilePage1: {type: array, items: {$ref: '#/components/schemas/AppTile'}}
+        tilePage2: {type: array, items: {$ref: '#/components/schemas/AppTile'}}
+        directoryGroups: {type: array, items: {$ref: '#/components/schemas/AppGroup'}}
+        localCategoryTiles: {type: array, items: {$ref: '#/components/schemas/AppTile'}}
+        zones: {type: array, items: {type: string}}
+        serviceCategories: {type: array, items: {type: string}}
+    AppItem:
+      type: object
+      additionalProperties: false
+      required: [id, title, subtitle, price, categoryId, zoneId, merchantName, merchantId, description, image, isDeal, isMarket, isFood, isLocalService]
+      properties:
+        id: {type: integer}
+        title: {type: string}
+        subtitle: {type: string}
+        price: {oneOf: [{type: number}, {type: string}]}
+        originalPrice: {type: number}
+        categoryId: {type: integer}
+        zoneId: {type: integer}
+        merchantName: {type: string}
+        merchantId: {type: integer}
+        description: {type: string}
+        image: {type: string}
+        isDeal: {type: boolean}
+        isMarket: {type: boolean}
+        isFood: {type: boolean}
+        isLocalService: {type: boolean}
+    AppStore:
+      type: object
+      additionalProperties: false
+      required: [id, name, rating, distanceKm, arrivalMinutes, monthlySales, deliveryFee, zoneId, zoneName, cuisineTag, openHours, coverImage, foodItemIds, dealItemIds]
+      properties:
+        id: {type: integer}
+        name: {type: string}
+        rating: {type: number}
+        distanceKm: {type: number}
+        arrivalMinutes: {type: integer}
+        monthlySales: {type: integer}
+        deliveryFee: {type: number}
+        zoneId: {type: integer}
+        zoneName: {type: string}
+        cuisineTag: {type: string}
+        openHours: {type: string}
+        coverImage: {type: string}
+        foodItemIds: {type: array, items: {type: integer}}
+        dealItemIds: {type: array, items: {type: integer}}
+    AppMarket:
+      type: object
+      additionalProperties: false
+      required: [id, name, icon, itemIds]
+      properties:
+        id: {type: integer}
+        name: {type: string}
+        icon: {type: string}
+        itemIds: {type: array, items: {type: integer}}
+    AppPharmacy:
+      type: object
+      additionalProperties: false
+      required: [id, name, hours, distanceKm, arrivalMinutes, deliveryFee, zoneId, zoneName, medIds]
+      properties:
+        id: {type: integer}
+        name: {type: string}
+        hours: {type: string}
+        distanceKm: {type: number}
+        arrivalMinutes: {type: integer}
+        deliveryFee: {type: number}
+        zoneId: {type: integer}
+        zoneName: {type: string}
+        medIds: {type: array, items: {type: integer}}
+    AppMed:
+      type: object
+      additionalProperties: false
+      required: [id, name, spec, price, originalPrice, badgeText, themeColor]
+      properties:
+        id: {type: integer}
+        name: {type: string}
+        spec: {type: string}
+        price: {type: number}
+        originalPrice: {type: number}
+        badgeText: {type: string}
+        themeColor: {type: string}
+    AppCatalog:
+      type: object
+      additionalProperties: false
+      required: [items, merchants, marketCategories, pharmacyStores, pharmacyMeds]
+      properties:
+        items: {type: array, items: {$ref: '#/components/schemas/AppItem'}}
+        merchants: {type: array, items: {$ref: '#/components/schemas/AppStore'}}
+        marketCategories: {type: array, items: {$ref: '#/components/schemas/AppMarket'}}
+        pharmacyStores: {type: array, items: {$ref: '#/components/schemas/AppPharmacy'}}
+        pharmacyMeds: {type: array, items: {$ref: '#/components/schemas/AppMed'}}
+    Voucher:
+      type: object
+      required: [id, title, quantity, store, validFrom, validUntil, refund, terms, amountCents, usedAt, operator]
+      properties:
+        id: {type: string}
+        title: {type: string}
+        quantity: {type: integer}
+        store: {type: string}
+        validFrom: {type: string}
+        validUntil: {type: string}
+        refund: {type: string}
+        terms: {type: string}
+        amountCents: {type: integer}
+        usedAt: {type: string}
+        operator: {type: string}
+    Credentials:
+      type: object
+      additionalProperties: false
+      properties:
+        account:
+          type: string
+          pattern: ^[a-zA-Z0-9_-]{3,48}$
+        password:
+          type: string
+          minLength: 12
+          maxLength: 128
+      required:
+        - account
+        - password
+    Session:
+      type: object
+      additionalProperties: false
+      properties:
+        token:
+          type: string
+        expiresAt:
+          type: string
+      required:
+        - token
+        - expiresAt
+    Opening:
+      type: object
+      additionalProperties: false
+      properties:
+        open:
+          type: boolean
+      required:
+        - open
+    Action:
+      type: object
+      additionalProperties: false
+      properties:
+        action:
+          type: string
+          enum:
+            - accept
+            - ready
+            - dispatch
+            - deliver
+            - collect
+        code:
+          type: string
+          pattern: ^(?:[0-9]{4}|[0-9]{6})$
+      required:
+        - action
+    Order:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+        summary:
+          type: string
+        amountCents:
+          type: integer
+        mode:
+          type: string
+          enum:
+            - DELIVERY
+            - PICKUP
+        state:
+          type: string
+          enum:
+            - NEW
+            - COOKING
+            - READY
+            - DELIVERING
+            - PICKUP
+            - DONE
+        createdAt:
+          type: string
+      required:
+        - id
+        - summary
+        - amountCents
+        - mode
+        - state
+        - createdAt
+    Dashboard:
+      type: object
+      additionalProperties: false
+      properties:
+        name:
+          type: string
+        open:
+          type: boolean
+        todayOrders:
+          type: integer
+        todayCompleted:
+          type: integer
+        todaySalesCents:
+          type: integer
+        orders:
+          type: array
+          items:
+            $ref: "#/components/schemas/Order"
+      required:
+        - name
+        - open
+        - todayOrders
+        - todayCompleted
+        - todaySalesCents
+        - orders
+    Error:
+      type: object
+      additionalProperties: false
+      properties:
+        statusCode:
+          type: integer
+        message:
+          type: string
+      required:
+        - statusCode
+        - message
+    Category:
+      type: object
+      additionalProperties: false
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 60
+        visible:
+          type: boolean
+      required:
+        - name
+        - visible
+    Choice:
+      type: object
+      additionalProperties: false
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 60
+        extra:
+          type: integer
+          minimum: 0
+          maximum: 99999999
+        stock:
+          type: integer
+          minimum: -1
+          maximum: 99999999
+        selected:
+          type: boolean
+      required:
+        - name
+        - extra
+        - stock
+        - selected
+    SpecGroup:
+      type: object
+      additionalProperties: false
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 60
+        mandatory:
+          type: boolean
+        max:
+          type: integer
+          minimum: 1
+          maximum: 20
+        choices:
+          type: array
+          items:
+            $ref: "#/components/schemas/Choice"
+          maxItems: 20
+      required:
+        - name
+        - mandatory
+        - max
+        - choices
+    ProductInput:
+      type: object
+      additionalProperties: false
+      properties:
+        version:
+          type: integer
+          minimum: 0
+        id:
+          type: string
+        listed:
+          type: boolean
+        name:
+          type: string
+          minLength: 1
+          maxLength: 60
+        kind:
+          type: string
+          enum:
+            - FOOD
+            - DEAL
+            - INFO
+        category:
+          type: string
+          minLength: 1
+          maxLength: 60
+        description:
+          type: string
+          maxLength: 500
+        image:
+          type: string
+          maxLength: 65000
+        price:
+          type: integer
+          minimum: 0
+          maximum: 99999999
+        original:
+          type: integer
+          minimum: 0
+          maximum: 99999999
+        stock:
+          type: integer
+          minimum: -1
+          maximum: 99999999
+        groups:
+          type: array
+          items:
+            $ref: "#/components/schemas/SpecGroup"
+          maxItems: 8
+      required:
+        - version
+        - id
+        - listed
+        - name
+        - kind
+        - category
+        - description
+        - image
+        - price
+        - original
+        - stock
+        - groups
+    Product:
+      type: object
+      additionalProperties: false
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 60
+        kind:
+          type: string
+          enum:
+            - FOOD
+            - DEAL
+            - INFO
+        category:
+          type: string
+          minLength: 1
+          maxLength: 60
+        description:
+          type: string
+          maxLength: 500
+        image:
+          type: string
+          maxLength: 65000
+        price:
+          type: integer
+          minimum: 0
+          maximum: 99999999
+        original:
+          type: integer
+          minimum: 0
+          maximum: 99999999
+        stock:
+          type: integer
+          minimum: -1
+          maximum: 99999999
+        groups:
+          type: array
+          items:
+            $ref: "#/components/schemas/SpecGroup"
+          maxItems: 8
+        id:
+          type: string
+        listed:
+          type: boolean
+        until:
+          type: string
+        review:
+          type: string
+          enum:
+            - NONE
+            - PENDING
+            - APPROVED
+            - REJECTED
+        status:
+          type: string
+          enum:
+            - LIVE
+            - OFF
+            - SOLD
+            - HIDDEN
+            - REVIEW
+        updated:
+          type: string
+      required:
+        - name
+        - kind
+        - category
+        - description
+        - image
+        - price
+        - original
+        - stock
+        - groups
+        - id
+        - listed
+        - until
+        - review
+        - status
+        - updated
+    Catalog:
+      type: object
+      additionalProperties: false
+      properties:
+        version:
+          type: integer
+          minimum: 0
+        categories:
+          type: array
+          items:
+            $ref: "#/components/schemas/Category"
+          maxItems: 100
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/Product"
+      required:
+        - version
+        - categories
+        - items
+    CategoryEdit:
+      type: object
+      additionalProperties: false
+      properties:
+        version:
+          type: integer
+          minimum: 0
+        categories:
+          type: array
+          items:
+            $ref: "#/components/schemas/Category"
+          maxItems: 100
+        renameFrom:
+          type: string
+        renameTo:
+          type: string
+      required:
+        - version
+        - categories
+        - renameFrom
+        - renameTo
+    BatchEdit:
+      type: object
+      additionalProperties: false
+      properties:
+        version:
+          type: integer
+          minimum: 0
+        ids:
+          type: array
+          items:
+            type: string
+          maxItems: 200
+        action:
+          type: string
+          enum:
+            - LIST
+            - UNLIST
+            - TODAY
+            - SOLD
+            - RESTORE
+            - PRICE
+            - MOVE
+            - TOP
+        price:
+          type: integer
+          minimum: 0
+          maximum: 99999999
+        category:
+          type: string
+      required:
+        - version
+        - ids
+        - action
+        - price
+        - category

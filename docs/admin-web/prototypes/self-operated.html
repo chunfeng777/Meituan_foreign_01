@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>自营管理 · 华人生活圈</title>
+<style>
+*{box-sizing:border-box}body{--y:#ffdf25;--line:#eeece6;margin:0;background:#f7f7f5;color:#211f1b;font:14px/1.55 "Segoe UI","Microsoft YaHei",sans-serif}button,input,select,textarea{font:inherit;color:inherit}button,select{cursor:pointer}button{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:9px;padding:9px 15px;background:transparent;font-weight:550;white-space:nowrap}button:hover{background:#f3f1eb;filter:brightness(.97)}button:disabled{cursor:default;opacity:.5}svg{width:20px;height:20px;vertical-align:middle;flex:none;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round}
+aside{position:fixed;inset:0 auto 0 0;width:216px;background:white;padding:0 14px;border-right:1px solid var(--line);display:flex;flex-direction:column;z-index:2}
+.brand,.row,.between,header,.tools,.name{display:flex;align-items:center;gap:12px}.between,header{justify-content:space-between}.brand{height:84px;font-size:21px;font-weight:750;padding-left:9px}.logo,.tile,.avatar{display:grid;place-items:center;border-radius:11px;width:39px;height:39px;background:var(--y)}.logo svg{width:28px;height:28px}.cap{color:#948f85;font-size:12px;margin:25px 16px 12px;letter-spacing:1px}
+nav button,aside>button{width:100%;justify-content:start;margin:3px 0;gap:14px;padding:13px 16px;font-size:15px;color:#514f48}nav .active,.primary,.active:hover,.primary:hover{background:var(--y);color:#1b190d;font-weight:650}.badge{background:#f45136;color:white;border-radius:20px;font:600 12px/20px Arial;min-width:20px;margin-left:auto}aside footer{margin-top:auto;border-top:1px solid var(--line);padding:18px 4px;color:#797569;font-size:12px}aside footer button{padding:8px 5px;color:#35332e}
+main{margin-left:216px;padding:0 28px 32px;min-height:100vh;background:linear-gradient(#ffe434 0,#ffe954 62px,#fff5ba 138px,#f7f7f5 255px)}header{height:64px}header button{padding:6px}.avatar{background:#29271e;color:#ffe650;border-radius:50%;width:34px;height:34px}.sep{height:17px;width:1px;background:#0002;margin:0 5px}.hero{height:90px}h1,h2,p,h3{margin:0}h1{font-size:28px;letter-spacing:.3px}h2{font-size:19px}h3{font-size:16px}.outline,input,select,textarea{background:white;border:1px solid #deddd6;border-radius:8px}.hero .primary{border:1px solid #39310d}.pill{display:inline-flex;align-items:center;gap:6px;color:#268040;background:#e6f8df;font-size:12px;padding:4px 10px;border-radius:30px;font-weight:600}.pill:before{content:"";width:7px;height:7px;background:currentColor;border-radius:50%}.warn{color:#d26115;background:#fff0dd}.off{background:#f1f1ef;color:#777}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:20px}.card,.stat{border:1px solid #00000006;border-radius:15px;background:white;box-shadow:0 3px 10px #352a0d08,0 1px 2px #352a0d05}.stat{padding:18px 20px;text-align:left;justify-content:space-between;white-space:normal}.stat:hover{background:#fffdf2}.stat b{display:block;font:700 30px/1.5 "Segoe UI",sans-serif;letter-spacing:-.6px}.tile{width:46px;height:46px;border-radius:14px}.tile svg{width:24px;height:24px}.card{padding:20px 22px;overflow:hidden}.tools{flex-wrap:wrap;margin:18px 0}small,.muted{color:#88857e;font-weight:400;font-size:13px}small{display:block;font-size:12px;margin-top:3px}.seg{background:#f5f5f3;padding:4px;border-radius:9px;display:flex}.seg button{padding:6px 14px;font-size:13px}.sel{background:white;box-shadow:0 1px 5px #0001;font-weight:650}.tools .seg{margin-right:auto}input,select,textarea{padding:8px 12px;min-width:0;outline-color:#eec600}input[type=search]{width:215px;padding-left:35px}.search{position:relative}.search svg{position:absolute;top:10px;left:10px;color:#999;width:17px}.scroll{overflow:auto}table{border-collapse:collapse;width:100%;white-space:nowrap;text-align:left}th{font-size:13px;color:#726f67;background:#f8f8f6;font-weight:500}td,th{padding:12px 14px;border-bottom:1px solid var(--line)}td{height:73px}th:first-child{border-radius:8px 0 0 8px}th:last-child{border-radius:0 8px 8px 0}tr:hover td{background:#fffdf5}.photo{width:52px;height:52px;border-radius:10px;background:#fcf5d1;object-fit:cover;flex:none}.name b{font-size:15px}.name>div:last-child{white-space:normal;overflow-wrap:anywhere;min-width:115px;max-width:240px}.switch{background:#d7d7d4;border-radius:20px;width:37px;padding:3px;justify-content:start}.switch:before{content:"";background:white;width:16px;height:16px;border-radius:50%;box-shadow:0 1px 4px #0002}.switch.on{background:#ffda09;justify-content:end}.link{padding:5px 7px;font-size:14px}.link:hover{background:#fff2a9}.right{text-align:right}.pager{margin-top:16px}.pager button{padding:5px 11px}.empty{padding:55px;text-align:center;color:#89847b}
+dialog{border:none;padding:0;border-radius:18px;width:min(530px,94vw);color:inherit;box-shadow:0 20px 80px #0002}dialog::backdrop{background:#26231266}form>.between,form footer{padding:16px 22px;border-bottom:1px solid var(--line)}form footer{border-top:1px solid var(--line);justify-content:end;background:#fff}#fields,.grid{display:grid;gap:16px;grid-template-columns:1fr 1fr}#fields{padding:20px 23px;max-height:62vh;overflow:auto}label{display:grid;gap:6px;min-width:0;font-weight:550}label>*{width:100%;font-weight:400}.wide{grid-column:1/-1}.hint{background:#fff9d9;padding:14px;border-radius:9px;font-size:13px;overflow-wrap:anywhere}#toast{position:fixed;bottom:30px;left:50%;transform:translateX(-50%);background:#252420;color:white;padding:10px 20px;border-radius:10px;z-index:6}#toast:empty{display:none}.profile{padding:20px 0;border-bottom:1px solid var(--line)}.profile b{display:block;margin-top:5px;overflow-wrap:anywhere}.grid{margin-top:15px}.grid>div{padding:18px;background:#faf9f6;border-radius:10px}.low{color:#d96117}
+@media(max-width:1120px){aside{width:176px;padding:0 9px}.brand{font-size:18px}main{margin-left:176px;padding:0 16px 24px}.stat{padding:14px}.tile{display:none}.stats{gap:10px}td,th{padding:10px 8px}}
+@media(max-width:800px){aside{position:static;width:auto;background:#ffe434;border:0}.brand,.cap,aside footer,.user,.crumb{display:none}nav{display:flex;overflow:auto}nav button{padding:10px;gap:5px;font-size:13px}nav .active{background:white}main{margin:0;padding:0 12px 20px}header{height:46px}.hero{height:74px}h1{font-size:22px}.stats{grid-template-columns:1fr 1fr}.stat b{font-size:24px}.card{padding:14px}.tools{gap:7px}.tools .seg{max-width:100%;overflow:auto}.seg button{padding:6px 9px}.hero button{padding:8px}.hero .muted{display:none}input[type=search]{width:160px}.row{gap:6px}.grid{grid-template-columns:1fr}}
+</style>
+<aside><div class="brand"><span class="logo"></span>华人生活圈</div><div class="cap">平台管理　/　自营</div><nav></nav><footer><button data-a="reset">↻　重置演示数据</button><div>交互原型 · 仅本页模拟</div></footer></aside>
+<main><header></header><div class="between hero"></div><section class="stats"></section><section class="card"></section></main>
+<dialog><form><div class="between"><h2></h2><button type="button" data-a="close">✕</button></div><div id="fields"></div><footer class="row"><button type="button" class="outline" data-a="close">取消</button><button class="primary" id="save">确认</button></footer></form></dialog><div role="status" id="toast"></div>
+<script>
+const $=s=>document.querySelector(s), money=n=>'$'+n.toFixed(2), esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+const paths={
+shop:'M3 10v10h18V10M2 9l2-6h16l2 6q-2 5-5 1-3 4-5 0-3 4-5 0-3 4-5-1M9 20v-5h6v5',
+box:'M12 2 2 7v10l10 5 10-5V7zM2 7l10 5 10-5M12 12v10M7 4.5l10 5',
+order:'M8 5H4v17h16V5h-4M8 3h8v4H8zM8 12h8M8 16h5',
+back:'M3 10a9 9 0 1 1 2 8M3 4v6h6M10 9l4 6m0-6-4 6m2-3v5',
+chart:'M3 3v18h18M7 16v-4m5 4V7m5 9v-6M7 8l5-5 5 3 4-4',
+search:'M18 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0M16 16l6 6',
+plus:'M12 4v16M4 12h16',alert:'M10 4 2 19q0 2 2 2h16q2 0 2-2L14 4q-2-3-4 0M12 9v5m0 3v.2',
+bell:'M5 10a7 7 0 0 1 14 0v5l2 3H3l2-3zM10 21h4',
+check:'M21 12a9 9 0 1 1-9-9M8 11l4 4 9-11'}
+const icon=k=>'<svg viewBox="0 0 24 24"><path d="'+paths[k]+'"/></svg>'
+$('.logo').innerHTML=icon('shop')
+const tabs=['自营店铺','自营商品','自营订单','自营售后','成本与差价'], stages=['待接单','制作中','待配送','配送中','已完成','已取消'],types=['外卖','团购','展示'],cases=['待处理','待退款','已退款','已驳回']
+let page=1,filter='全部',cat='',q='',num=1,timer,save,custom=''
+const shop={name:'海岸小馆',address:'摩加迪沙 · 海滨路 18 号',time:'10:00 – 22:00',phone:'+252 61 000 0000',staff:'陈店长、李小林',type:'美食外卖、到店团购',open:true}
+const products=[
+['招牌牛肉面','面食',8,3.2,48,121,-1],['脆皮烧鸭饭','米饭',12,5.4,26,98,6],['鲜虾炒饭','米饭',9,3.8,5,86,4],['香煎锅贴','小吃',6,2.5,32,72,3],['芒果冰茶','饮品',4,1.2,58,65,2],['招牌烤鸡双人餐','套餐',22,11,12,48,0],['干炒牛河','面食',10,4,3,41,5],['家常小聚四人餐','套餐',46,23,8,36,1],['蒜香拍黄瓜','小吃',4,1.6,0,20,8],['鸳鸯火锅双人餐','套餐',29,null,16,12,7]
+].map(([name,group,price,cost,stock,sales,img],i)=>({id:1001+i,name,group,price,cost,stock,sales,img,on:i<8,type:group==='套餐'?'团购':'外卖',spec:group==='套餐'?name.slice(-3):['标准碗','单人份','单人份','8 只','500 ml'][i]||'标准份'}))
+const orders=[0,0,1,2,3,4,4,4,4,4].map((state,i)=>{
+const p=products[[1,0,2,4,3,1,2,0,4,3][i]]
+return {id:8109-i,p:p.id,name:p.name,img:p.img,qty:i%2+1,price:p.price,cost:p.cost,state,time:'12:'+String(35-i*3).padStart(2,'0'),driver:state>2?'李小林':'',fee:2,log:['线上已支付',stages[state]]}
+})
+let refunds=[{id:301,order:orders[5],reason:'餐品包装破损',kind:'退款',state:0,proof:'顾客已提交包装破损说明'},{id:302,order:orders[7],reason:'漏送一份餐品',kind:'退款',state:1,proof:'门店已核实'}]
+const product=id=>products.find(x=>x.id===id), paid=o=>o.price*o.qty+o.fee, done=()=>orders.filter(o=>o.state===4), low=p=>p.type!=='展示'&&p.stock<=5
+const button=(a,t,c='link',id='')=>`<button class="${c}" data-a="${a}" data-id="${id}">${t}</button>`
+const pill=(s,c='')=>`<span class="pill ${c}">${s}</span>`
+function photo(p){
+if(p.url)return `<img class="photo" src="${p.url}" alt="">`
+const n=p.img
+if(n===-2)return '<span class="photo tile">'+icon('box')+'</span>'
+const file=n<0?'home':'food'
+return `<div class="photo" style="background-image:url(../assets/${file}.png);background-size:${n<0?'344%':'335%'} auto;background-position:${n<0?'16% 85%':([2,50,98][n%3])+'% '+[1,47,97][Math.floor(n/3)]+'%'}"></div>`
+}
+const title=(p,sub)=>`<div class="name">${photo(p)}<div><b>${esc(p.name)}</b><small>${esc(sub)}</small></div></div>`
+
+function go(n,f='全部'){page=n;filter=f;cat=q='';num=1;render()}
+function render(){
+const pending=orders.filter(o=>o.state===0).length,r=refunds.filter(x=>x.state<2).length
+$('nav').innerHTML=tabs.map((t,i)=>button('go',icon(['shop','box','order','back','chart'][i])+t+((i===2&&pending)||(i===3&&r)?'<span class="badge">'+(i===2?pending:r)+'</span>':''),i===page?'active':'',i)).join('')
+$('header').innerHTML='<div class="row">'+button('go',icon('shop')+esc(shop.name),'link',0)+pill(shop.open?'营业中':'休息中',shop.open?'':'off')+'</div><div class="row">'+button('notice',icon('bell'))+'<i class="sep"></i><span class="avatar">陈</span><b class="user">陈店长</b></div>'
+$('.hero').innerHTML='<div class="row"><h1>自营管理</h1><span class="muted"> /　'+tabs[page]+'</span></div><div class="row">'+[button('editshop','编辑店铺','primary'),button('group','分类管理','outline')+button('edit',icon('plus')+'新增商品','primary'),button('go','查看售后','outline',3),button('go','查看订单','outline',2),button('go','维护商品成本','outline',1)][page]+'</div>'
+const sold=done(),sum=fn=>sold.reduce((a,o)=>a+fn(o),0),total=sum(o=>o.price*o.qty),cost=sum(o=>o.cost*o.qty),missing=sold.some(o=>o.cost==null),rebate=refunds.filter(x=>x.state===2).reduce((a,x)=>a+x.order.price*x.order.qty,0)
+const metrics=page===4?[['完成商品额',money(total)],['成交成本',missing?'待补录':money(cost)],['商品退款',money(rebate)],['退款后差价',missing?'待补录':money(total-cost-rebate)]]:page===2?stages.slice(0,4).map((s,i)=>[s,orders.filter(o=>o.state===i).length,2,s]):page===3?cases.map((s,i)=>[s,refunds.filter(x=>x.state===i).length,3,s]):[['全部商品',products.length,1,'全部'],['已上架',products.filter(p=>p.on).length,1,'已上架'],['库存预警',products.filter(low).length,1,'库存预警'],['待接订单',pending,2,'待接单']]
+$('.stats').innerHTML=metrics.map(([t,n,k,f],i)=>{let colors=['#fff5bd;color:#a88100','#dff9e9;color:#139558','#ffedd9;color:#ed7918','#f1eaff;color:#8056ce']
+return '<'+(k?'button data-a="metric" data-id="'+k+'" data-f="'+f+'"':'div')+' class="stat row"><div>'+t+'<b>'+n+'</b></div><span class="tile" style="background:'+colors[i]+'">'+icon(['box','check','alert','order'][i])+'</span></'+(k?'button':'div')+'>'}).join('')
+if(!page){
+$('.card').innerHTML='<div class="between"><h2>店铺资料</h2>'+button('open',shop.open?'暂停营业':'恢复营业','outline')+'</div><div class="grid">'+Object.values(shop).slice(0,6).map((v,i)=>'<div class="profile">'+['店铺名称','经营地址','营业时间','联系电话','授权店员','经营分类'][i]+'<b>'+esc(v)+'</b></div>').join('')+'</div>';return}
+const filters=[[],['全部','已上架','已下架','库存预警'],['全部',...stages],['全部',...cases],['全部','已退款','未退款']][page]
+$('.card').innerHTML='<div class="between"><h2>'+['','商品列表','订单列表','售后申请','成交明细'][page]+'</h2><span class="muted">'+['','库存 ≤ 5 件预警','自营配送 · 每单 $2.00','仅模拟退款','美元 USD · 不含配送费'][page]+'</span></div><div class="tools"><div class="seg">'+filters.map(f=>button('filter',f,filter===f?'sel':'',f)).join('')+'</div>'+(page===1?'<select id="cat" aria-label="商品分类"><option value="">全部分类</option>'+[...new Set(products.map(p=>p.group))].map(t=>'<option '+(t===cat?'selected':'')+'>'+esc(t)+'</option>').join('')+'</select>':'')+'<div class="search">'+icon('search')+'<input id="q" type="search" placeholder="搜索名称 / 编号" value="'+esc(q)+'"></div></div><div class="scroll"></div><div class="pager between"></div>'+(page===4?'<p class="hint">按成交时单价和成本计算，退款仅扣减商品款，已制作餐品成本保留。自营订单不扣商家佣金。</p>':'')
+$('#q').oninput=e=>{q=e.target.value;num=1;list()}
+if($('#cat'))$('#cat').onchange=e=>{cat=e.target.value;num=1;list()}
+list()
+}
+function list(){
+const headers=[[],['商品信息','分类','售价','单位成本','库存','近30天销量','上架状态','操作'],['订单 / 商品','下单时间','数量','实付含配送','配送者','状态','操作'],['售后编号','商品 / 订单','申请原因','退款金额','状态','操作'],['商品 / 订单','数量','成交单价','单位成本','退款商品额','差价','操作']][page]
+let rows=[]
+const match=(s,f)=>s.toLowerCase().includes(q.trim().toLowerCase())&&(filter==='全部'||filter===f)
+if(page===1)for(let p of products){
+if((cat&&p.group!==cat)||!match(p.name+p.id,filter==='库存预警'&&low(p)?filter:p.on?'已上架':'已下架'))continue
+let show=p.type==='展示'
+rows.push([title(p,p.type+' · '+p.spec+' · '+p.id),esc(p.group),'<b>'+money(p.price)+'</b>',show?'—':p.cost==null?'待补录':money(p.cost),show?'—':low(p)?pill(p.stock||'售罄','warn'):p.stock,show?'—':p.sales,'<div class="row"><button role="switch" aria-label="'+esc(p.name)+'上架" aria-checked="'+p.on+'" class="switch '+(p.on?'on':'')+'" data-a="toggle" data-id="'+p.id+'"></button><small>'+(p.on?'已上架':'已下架')+'</small></div>',button('edit','编辑','link',p.id)+button('view','详情','link',p.id)])
+}
+if(page===2)for(let o of orders){
+if(match(o.name+o.id,stages[o.state]))rows.push([title(o,'#'+o.id),o.time,o.qty,money(paid(o)),o.driver||'—',pill(stages[o.state],o.state===0?'warn':o.state>3?'off':''),button('order','详情','link',o.id)+(o.state<4?button('next',['接单','制作完成','分配配送','确认完成'][o.state],'primary',o.id):'')])
+}
+if(page===3)for(let x of refunds){
+let o=x.order
+if(match(o.name+o.id+x.id,cases[x.state]))rows.push(['SH'+x.id,title(o,'#'+o.id),esc(x.reason),money(paid(o)),pill(cases[x.state],x.state<2?'warn':'off'),button('refund',x.state<2?'处理':'详情',x.state<2?'primary':'link',x.id)])
+}
+if(page===4)for(let o of done()){
+let yes=refunds.some(x=>x.order===o&&x.state===2)
+if(match(o.name+o.id,yes?'已退款':'未退款'))rows.push([title(o,'#'+o.id),o.qty,money(o.price),o.cost==null?'待补录':money(o.cost),money(yes?o.qty*o.price:0),o.cost==null?'待补录':money(((yes?0:o.price)-o.cost)*o.qty),button('order','订单详情','link',o.id)])
+}
+const pages=Math.max(1,Math.ceil(rows.length/6));num=Math.min(num,pages)
+$('.scroll').innerHTML='<table><thead><tr>'+headers.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.slice((num-1)*6,num*6).map(row=>'<tr>'+row.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table>'+(!rows.length?'<div class="empty">暂无匹配记录　'+button('go','清除筛选','outline',page)+'</div>':'')
+$('.pager').innerHTML='<span class="muted">共 '+rows.length+' 条</span><div class="row">'+Array.from({length:pages},(_,i)=>button('num',i+1,num===i+1?'primary':'outline',i+1)).join('')+'</div>'
+}
+function toast(t){clearTimeout(timer);$('#toast').textContent=t;timer=setTimeout(()=>$('#toast').textContent='',2400)}
+function dialog(t,body,fn,label='确认'){
+$('dialog h2').textContent=t;$('#fields').innerHTML=body+'<div class="wide low" id="error"></div>';save=fn
+$('#save').style.display=fn?'':'none';$('#save').textContent=label
+$('form footer button').textContent=fn?'取消':'关闭'
+$('dialog').showModal()
+}
+$('form').onsubmit=e=>{
+e.preventDefault()
+if(!save)return
+const data=Object.fromEntries(new FormData(e.target))
+for(const k in data)data[k]=data[k].trim()
+let result=save(data)
+if(result){$('#error').textContent=result;return}
+$('dialog').close();render();toast('演示数据已更新')
+}
+const field=(t,k,v='',kind='',wide=false)=>'<label class="'+(wide?'wide':'')+'">'+t+'<input name="'+k+'" maxlength="48" value="'+esc(v)+'" '+(kind?'type="number" min="0" step="'+kind+'"':'pattern=".*\\S.*"')+(k==='cost'?'':' required')+'></label>'
+const pick=(t,k,arr,v)=>'<label>'+t+'<select name="'+k+'">'+arr.map(x=>'<option '+(x===v?'selected':'')+'>'+esc(x)+'</option>').join('')+'</select></label>'
+const hint=t=>'<div class="hint wide">'+t+'</div>'
+function edit(p){
+const current=p||{name:'',group:'面食',price:'',stock:10,type:'外卖',spec:'标准份',img:4}
+custom=current.url||''
+dialog(p?'编辑商品':'新增商品',field('商品名称','name',current.name,'',true)+pick('业务类型','type',types,current.type)+field('店内分类','group',current.group)+field('规格 / 套餐 / 展示说明','spec',current.spec,'',true)+field('售价（USD）','price',current.price,'.01')+field('单位成本（可留空）','cost',current.cost??'','.01')+field('库存（件）','stock',current.stock,'1')+pick('上架状态','on',['已上架','已下架'],current.on?'已上架':'已下架')+'<div class="wide row"><span id="preview">'+photo(current)+'</span><label>商品图片<input id="upload" type="file" accept="image/jpeg,image/png,image/webp"></label></div>'+hint('展示型商品仅供联系，不参与交易。修改价格与成本仅影响后续新单。'),d=>{
+if(d.type!=='展示'&&(!+d.price||(!+d.stock&&d.on==='已上架')))return '请填写正数售价，上架商品须有库存'
+if(!p&&!custom)return '请为新商品选择图片'
+const data={...d,price:+d.price,stock:+d.stock,cost:d.cost===''?null:+d.cost,on:d.on==='已上架',url:custom}
+if(p)Object.assign(p,data)
+else products.unshift({...data,id:1001+products.length,sales:0,img:-2})
+filter='全部';q=cat='';num=1
+},'保存商品')
+$('#upload').onchange=e=>{const file=e.target.files[0];if(!file)return
+if(!['image/jpeg','image/png','image/webp'].includes(file.type)){$('#error').textContent='请选择 PNG、JPEG 或 WebP 图片';return}
+custom=URL.createObjectURL(file);$('#preview').innerHTML=photo({url:custom})}
+}
+
+document.addEventListener('click',e=>{
+const el=e.target.closest('[data-a]');if(!el)return
+const {a,id,f}=el.dataset,n=Number(id),p=product(n),o=orders.find(x=>x.id===n)
+if(a==='close')return $('dialog').close()
+if(a==='reset')return dialog('重置演示数据',hint('本次操作将还原所有演示记录。'),()=>{location.reload()},'重置')
+if(a==='go'||a==='metric')return go(n,f)
+if(a==='filter')return go(page,id)
+if(a==='num'){num=n;return list()}
+if(a==='notice')return dialog('待办提醒',hint('待接单 '+orders.filter(x=>!x.state).length+' 笔　·　售后待办 '+refunds.filter(x=>x.state<2).length+' 笔　·　库存预警 '+products.filter(low).length+' 项')+hint('本页为本地演示，刷新页面还原初始数据。'))
+if(a==='editshop')return dialog('编辑自营店铺',['name','address','time','phone','staff','type'].map((k,i)=>field(['店铺名称','经营地址','营业时间','联系电话','授权店员','经营分类'][i],k,shop[k],'',i<2)).join(''),d=>{Object.assign(shop,d)},'保存')
+if(a==='open')return dialog(shop.open?'暂停营业':'恢复营业',hint('只变更当前门店营业状态，已有订单仍可履约。'),()=>{shop.open=!shop.open})
+if(a==='edit')return edit(p)
+if(a==='view')return dialog('商品详情','<div class="wide">'+title(p,p.type+' · '+p.group+' · '+p.spec)+'</div>'+hint('商品编号 '+p.id+'　'+money(p.price)+'　'+(p.on?'已上架':'已下架'))+hint(p.type==='展示'?'仅展示 · 联系门店 '+esc(shop.phone):'库存 '+p.stock+' 件　·　单位差价 '+(p.cost==null?'待补录':money(p.price-p.cost))))
+if(a==='group')return dialog('分类管理',pick('原分类','old',[...new Set(products.map(p=>p.group))])+field('新分类名称','group')+hint('重命名将同步更新该分类下的全部商品。新增商品时可直接填写新分类。'),d=>{products.forEach(x=>{if(x.group===d.old)x.group=d.group});cat=''},'更新分类')
+if(a==='toggle'){
+if(!p.on&&!p.stock&&p.type!=='展示')return toast('库存为零，请编辑商品补货后上架')
+return dialog(p.on?'确认下架':'确认上架',hint(esc(p.name)+(p.on?' 将停止展示，已有订单不受影响。':' 将在本店展示。')),()=>{p.on=!p.on})
+}
+if(a==='next')return dialog(['确认接单','确认制作完成','分配配送','确认送达'][o.state],hint('#'+o.id+'　'+o.name+' × '+o.qty+'　'+money(paid(o)))+(o.state===2?pick('配送人员','driver',['李小林','陈店长']):hint('订单将转为「'+stages[o.state+1]+'」')),d=>{
+if(d.driver)o.driver=d.driver
+o.state++;o.log.push(stages[o.state])
+if(o.state===4)product(o.p).sales+=o.qty
+})
+if(a==='order'){
+const after=refunds.find(x=>x.order===o)
+return dialog('订单详情 #'+o.id,'<div class="wide">'+title(o,'数量 '+o.qty+' · '+stages[o.state])+'</div>'+hint('实付 '+money(paid(o))+'　含自营配送费 '+money(o.fee)+'<br>海滨路 6 号　·　'+(o.driver||'尚未分配配送者'))+hint(o.log.map(esc).join(' → '))+(after?hint('售后单 SH'+after.id+' · '+cases[after.state]):o.state<5?button('cancelOrder',o.state===4?'申请退货退款':'取消订单','outline',o.id).replace('<button','<button type="button"'):''))}
+if(a==='cancelOrder'){
+$('dialog').close()
+const cancel=o.state!==4
+return dialog(cancel?'取消订单':'登记退货退款',field('原因','reason','','',true)+field('凭证说明','proof','','',true)+hint('全额退款 '+money(paid(o))+'，提交后进入自营售后。'),d=>{
+refunds.unshift({id:301+refunds.length,order:o,...d,kind:cancel?'订单取消':'退货退款',state:cancel?1:0})
+if(cancel){o.state=5;o.log.push('已取消');product(o.p).stock+=o.qty}
+page=3;filter='全部';num=1;q=''
+})
+}
+if(a==='refund'){
+const x=refunds.find(y=>y.id===n),z=x.order
+return dialog('售后详情 SH'+n,hint('#'+z.id+'　'+z.name+'　'+money(paid(z))+'<br>'+x.kind+' · '+esc(x.reason)+'<br>凭证：'+esc(x.proof))+(x.state===0?pick('审核意见','decision',['同意退款','驳回'])+field('处理说明','note'):hint(esc(x.note||cases[x.state])))+(x.state===1?hint('仅模拟原路退款成功，不会发起真实付款。'):''),x.state>=2?null:d=>{
+if(x.state===0){x.state=d.decision==='驳回'?3:1;x.note=d.note}
+else{x.state=2;x.note=(x.note||'')+' · 模拟退款成功 '+money(paid(z));z.log.push('已退款')}
+},x.state===0?'提交意见':'模拟退款成功')}
+})
+render()
+</script></html>

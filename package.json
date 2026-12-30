@@ -1,0 +1,30 @@
+{
+  "name": "meituan-foreign",
+  "private": true,
+  "packageManager": "pnpm@10.30.3",
+  "scripts": {
+    "dev:mp": "pnpm --filter @repo/mp-weixin dev",
+    "dev:h5": "pnpm --filter @repo/mp-weixin dev:h5",
+    "dev:server": "pnpm --filter @repo/server dev",
+    "build:mp": "pnpm --filter @repo/mp-weixin build",
+    "build:h5": "pnpm --filter @repo/mp-weixin build:h5",
+    "build:server": "pnpm --filter @repo/server db:generate && pnpm --filter @repo/server build",
+    "typecheck": "pnpm --filter @repo/server db:generate && pnpm -r typecheck",
+    "lint": "eslint .",
+    "test": "node --test",
+    "contracts:generate": "openapi-typescript docs/openapi.yaml -o packages/shared/openapi.d.ts",
+    "contracts:check": "pnpm contracts:generate --check",
+    "db:validate": "pnpm --filter @repo/server db:validate",
+    "check": "pnpm lint && pnpm typecheck && pnpm contracts:check && pnpm db:validate && pnpm test && pnpm build:mp && pnpm build:server && pnpm build:merchant",
+    "dev:merchant": "pnpm --filter @repo/merchant-web dev",
+    "build:merchant": "pnpm --filter @repo/merchant-web build"
+  },
+  "devDependencies": {
+    "typescript": "~5.9.3",
+    "eslint": "^9.39.0",
+    "typescript-eslint": "^8.45.0",
+    "eslint-plugin-vue": "^10.5.0",
+    "vue-eslint-parser": "^10.2.0",
+    "openapi-typescript": "^7.10.0"
+  }
+}

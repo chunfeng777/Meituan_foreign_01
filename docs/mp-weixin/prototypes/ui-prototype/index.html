@@ -1,0 +1,1933 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>索马里南部华人本地生活 · 微信小程序 UI 交互原型 v0.5</title>
+  <style>
+    :root {
+      /* Brand Palette: 暖橙 / 琥珀金 + 干净浅灰白底 */
+      --brand-primary: #FF6B1A;
+      --brand-primary-dark: #E8520A;
+      --brand-primary-soft: #FFF3EB;
+      --brand-amber: #D98A1A;
+      --brand-amber-soft: #FEF7E6;
+      --brand-gradient: linear-gradient(135deg, #FF7B29 0%, #F2540B 100%);
+      --amber-gradient: linear-gradient(135deg, #F5A623 0%, #D98A1A 100%);
+
+      /* Neutrals */
+      --bg-canvas: #F5F6F8;
+      --bg-card: #FFFFFF;
+      --bg-muted: #F0F2F5;
+      --text-primary: #1A1D24;
+      --text-secondary: #5A606D;
+      --text-tertiary: #8E95A3;
+      --border-subtle: #ECEEF2;
+
+      /* Semantic */
+      --success: #16A34A;
+      --success-soft: #ECFDF3;
+      --warning: #D97706;
+      --warning-soft: #FFFBEB;
+      --danger: #DC2626;
+      --danger-soft: #FEF2F2;
+      --info: #2563EB;
+      --info-soft: #EFF6FF;
+      --wechat: #07C160;
+      --whatsapp: #25D366;
+
+      /* Radii & Shadow */
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --radius-xl: 20px;
+      --shadow-card: 0 2px 10px rgba(20, 24, 38, 0.04);
+      --shadow-float: 0 8px 24px rgba(242, 84, 11, 0.24);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Helvetica Neue", sans-serif;
+      background: radial-gradient(circle at 18% 18%, #FFF4EA 0%, #ECEFF4 52%, #E4E8F0 100%);
+      color: var(--text-primary);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 24px;
+      gap: 28px;
+    }
+
+    /* Desktop Inspector Panel */
+    .inspector {
+      width: 340px;
+      max-height: 844px;
+      overflow-y: auto;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.8);
+      border-radius: 22px;
+      padding: 20px;
+      box-shadow: 0 18px 48px rgba(15, 23, 42, 0.08);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .inspector h1 { font-size: 17px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+    .inspector .badge {
+      font-size: 11px; font-weight: 600; color: var(--brand-primary);
+      background: var(--brand-primary-soft); padding: 2px 8px; border-radius: 999px;
+    }
+    .inspector .desc { font-size: 12px; color: var(--text-secondary); line-height: 1.55; margin-top: 4px; }
+    .ins-section { border-top: 1px solid var(--border-subtle); padding-top: 14px; }
+    .ins-title { font-size: 12px; font-weight: 700; color: var(--text-tertiary); letter-spacing: 0.4px; margin-bottom: 10px; text-transform: uppercase; }
+    .nav-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .nav-btn {
+      border: 1px solid var(--border-subtle); background: #fff; color: var(--text-primary);
+      border-radius: 10px; padding: 8px 10px; font-size: 12px; font-weight: 500;
+      cursor: pointer; text-align: left; transition: all .15s;
+    }
+    .nav-btn:hover { border-color: var(--brand-primary); color: var(--brand-primary); background: var(--brand-primary-soft); }
+    .nav-btn.active { background: var(--brand-gradient); color: #fff; border-color: transparent; font-weight: 600; }
+
+    .toggle-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      font-size: 12px; color: var(--text-primary); padding: 6px 0;
+    }
+    .switch {
+      position: relative; width: 38px; height: 22px; background: #D5D9E2; border-radius: 999px;
+      cursor: pointer; transition: background .2s; flex-shrink: 0; border: none;
+    }
+    .switch::after {
+      content: ''; position: absolute; top: 2px; left: 2px; width: 18px; height: 18px;
+      border-radius: 50%; background: #fff; transition: transform .2s; box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+    }
+    .switch.on { background: var(--brand-primary); }
+    .switch.on::after { transform: translateX(16px); }
+
+    .swatch-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .swatch { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--text-secondary); background: var(--bg-canvas); padding: 4px 8px; border-radius: 8px; }
+    .swatch i { width: 12px; height: 12px; border-radius: 4px; display: inline-block; }
+
+    .check-list { list-style: none; display: flex; flex-direction: column; gap: 6px; font-size: 12px; color: var(--text-secondary); }
+    .check-list li { display: flex; gap: 6px; line-height: 1.45; }
+    .check-list li::before { content: '✓'; color: var(--success); font-weight: 700; }
+
+    /* Phone Shell */
+    .phone-frame {
+      width: 390px;
+      height: 844px;
+      background: var(--bg-canvas);
+      border-radius: 46px;
+      border: 10px solid #1E212B;
+      box-shadow: 0 28px 70px rgba(15, 23, 42, 0.22), 0 0 0 1px rgba(255,255,255,0.4) inset;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+    }
+
+    /* WeChat Top Status + Nav */
+    .mp-header {
+      background: var(--bg-card);
+      padding: 12px 14px 10px;
+      flex-shrink: 0;
+      z-index: 20;
+      border-bottom: 1px solid var(--border-subtle);
+      transition: background .2s;
+    }
+    .mp-header.orange {
+      background: var(--brand-gradient);
+      color: #fff;
+      border-bottom: none;
+    }
+    .status-bar {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 12px; font-weight: 600; margin-bottom: 8px; padding: 0 4px;
+    }
+    .nav-bar {
+      display: flex; align-items: center; justify-content: space-between; min-height: 32px; gap: 8px;
+    }
+    .nav-left { display: flex; align-items: center; gap: 6px; min-width: 0; }
+    .back-btn {
+      width: 30px; height: 30px; border-radius: 50%; border: none; background: rgba(0,0,0,0.06);
+      color: inherit; font-size: 17px; display: flex; align-items: center; justify-content: center; cursor: pointer;
+    }
+    .mp-header.orange .back-btn { background: rgba(255,255,255,0.2); }
+    .region-pill {
+      display: inline-flex; align-items: center; gap: 4px; font-size: 14px; font-weight: 700;
+      white-space: nowrap;
+    }
+    .region-sub {
+      font-size: 10px; padding: 2px 6px; border-radius: 999px;
+      background: rgba(255,255,255,0.22); font-weight: 500;
+    }
+    .nav-title { font-size: 16px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .wx-capsule {
+      display: flex; align-items: center; height: 28px; border-radius: 999px;
+      border: 1px solid rgba(0,0,0,0.12); background: rgba(255,255,255,0.75);
+      padding: 0 10px; gap: 10px; font-size: 12px; color: #111; flex-shrink: 0;
+    }
+    .mp-header.orange .wx-capsule {
+      border-color: rgba(255,255,255,0.35); background: rgba(0,0,0,0.16); color: #fff;
+    }
+    .wx-capsule .sep { width: 1px; height: 12px; background: currentColor; opacity: 0.25; }
+
+    /* Main Scroll Viewport */
+    .viewport {
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+      position: relative;
+      background: var(--bg-canvas);
+    }
+    .viewport::-webkit-scrollbar { width: 0; height: 0; }
+
+    /* Bottom Tab Bar */
+    .tab-bar {
+      height: 64px;
+      background: #fff;
+      border-top: 1px solid var(--border-subtle);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      align-items: center;
+      padding: 4px 4px 10px;
+      flex-shrink: 0;
+      z-index: 25;
+    }
+    .tab-bar.hidden { display: none; }
+    .tab-item {
+      border: none; background: transparent; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 3px; cursor: pointer;
+      color: var(--text-tertiary); font-size: 10px; font-weight: 500;
+    }
+    .tab-item svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 1.9; }
+    .tab-item.active { color: var(--brand-primary); font-weight: 700; }
+    .tab-item.active svg { fill: rgba(255, 107, 26, 0.14); }
+
+    /* Shared UI Components */
+    .search-wrap { padding: 10px 14px; background: var(--bg-card); }
+    .search-wrap.orange-bg { background: var(--brand-gradient); padding-top: 2px; padding-bottom: 14px; }
+    .search-box {
+      height: 36px; border-radius: 999px; background: var(--bg-muted);
+      display: flex; align-items: center; padding: 0 12px; gap: 8px;
+      font-size: 13px; color: var(--text-tertiary); cursor: pointer;
+    }
+    .search-wrap.orange-bg .search-box { background: #fff; box-shadow: 0 4px 12px rgba(173, 52, 0, 0.14); }
+    .search-box input {
+      border: none; background: transparent; outline: none; flex: 1; font-size: 13px; color: var(--text-primary);
+    }
+
+    .section { padding: 12px 14px 0; }
+    .section-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+    .section-title { font-size: 16px; font-weight: 700; display: flex; align-items: center; gap: 6px; }
+    .section-more { font-size: 12px; color: var(--text-tertiary); border: none; background: none; cursor: pointer; }
+
+    .card {
+      background: var(--bg-card);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      border: 1px solid rgba(236, 238, 242, 0.8);
+    }
+
+    .price { font-variant-numeric: tabular-nums; font-weight: 800; color: var(--brand-primary); }
+    .price .sym { font-size: 12px; font-weight: 700; margin-right: 1px; }
+    .price-orig { font-size: 11px; color: var(--text-tertiary); text-decoration: line-through; margin-left: 4px; font-weight: 400; }
+    .price-tag-alt { font-size: 14px; font-weight: 700; color: var(--brand-amber); }
+
+    .tag {
+      display: inline-flex; align-items: center; font-size: 10px; font-weight: 600;
+      padding: 2px 7px; border-radius: 6px; white-space: nowrap;
+    }
+    .tag-orange { background: var(--brand-primary-soft); color: var(--brand-primary); }
+    .tag-amber { background: var(--brand-amber-soft); color: var(--brand-amber); }
+    .tag-green { background: var(--success-soft); color: var(--success); }
+    .tag-gray { background: var(--bg-muted); color: var(--text-secondary); }
+    .tag-blue { background: var(--info-soft); color: var(--info); }
+    .tag-red { background: var(--danger-soft); color: var(--danger); }
+
+    .btn-primary {
+      background: var(--brand-gradient); color: #fff; border: none; border-radius: 999px;
+      padding: 9px 18px; font-size: 13px; font-weight: 700; cursor: pointer;
+      box-shadow: 0 4px 12px rgba(255, 107, 26, 0.28);
+    }
+    .btn-primary:disabled { background: #CFD4DE; box-shadow: none; cursor: not-allowed; }
+    .btn-outline {
+      background: #fff; color: var(--brand-primary); border: 1px solid var(--brand-primary);
+      border-radius: 999px; padding: 7px 14px; font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+
+    /* Visual Placeholder Cards (Zero external broken images) */
+    .vis-box {
+      position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center;
+      color: #fff; font-weight: 700; flex-shrink: 0;
+    }
+    .vis-box .vis-badge {
+      position: absolute; top: 8px; left: 8px; font-size: 10px; padding: 2px 7px;
+      border-radius: 999px; background: rgba(0,0,0,0.45); backdrop-filter: blur(4px); font-weight: 600;
+    }
+
+    /* Home Specific */
+    .banner-carousel {
+      margin: 0 14px;
+      margin-top: -4px;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      position: relative;
+      height: 138px;
+      box-shadow: 0 8px 20px rgba(20, 24, 38, 0.08);
+    }
+    .banner-slide {
+      width: 100%; height: 100%; padding: 18px; color: #fff;
+      display: flex; flex-direction: column; justify-content: space-between;
+      cursor: pointer;
+    }
+    .banner-dots { position: absolute; bottom: 10px; right: 14px; display: flex; gap: 5px; }
+    .banner-dots span { width: 6px; height: 6px; border-radius: 999px; background: rgba(255,255,255,0.45); transition: width .2s; }
+    .banner-dots span.active { width: 16px; background: #fff; }
+
+    .kingkong-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px 6px;
+      padding: 14px 10px; margin: 12px 14px 0;
+    }
+    .kk-item {
+      display: flex; flex-direction: column; align-items: center; gap: 6px;
+      border: none; background: transparent; cursor: pointer;
+    }
+    .kk-icon {
+      width: 46px; height: 46px; border-radius: 15px; display: flex; align-items: center;
+      justify-content: center; font-size: 22px; box-shadow: 0 4px 10px rgba(0,0,0,0.06);
+    }
+    .kk-label { font-size: 11px; color: var(--text-primary); font-weight: 600; }
+
+    .dual-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .dual-card {
+      padding: 14px; border-radius: var(--radius-lg); cursor: pointer; position: relative; overflow: hidden;
+      min-height: 98px; display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .dual-card.deals-bg { background: linear-gradient(135deg, #FFF5EB 0%, #FFE4CC 100%); border: 1px solid #FFD4B0; }
+    .dual-card.delivery-bg { background: linear-gradient(135deg, #FEF9EB 0%, #FDECC4 100%); border: 1px solid #FAD98B; }
+    .dual-card h3 { font-size: 15px; font-weight: 800; color: var(--text-primary); }
+    .dual-card p { font-size: 11px; color: var(--text-secondary); margin-top: 3px; }
+    .dual-card .go { font-size: 11px; font-weight: 700; color: var(--brand-primary); display: inline-flex; align-items: center; gap: 2px; }
+    .dual-card .emoji-bg { position: absolute; right: 10px; bottom: 8px; font-size: 32px; opacity: 0.9; }
+
+    .feed-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding-bottom: 24px; }
+    .feed-card { overflow: hidden; cursor: pointer; display: flex; flex-direction: column; }
+    .feed-card .vis-box { height: 112px; width: 100%; font-size: 36px; }
+    .feed-card .body { padding: 10px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+    .feed-card .title { font-size: 13px; font-weight: 700; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .feed-card .meta { font-size: 11px; color: var(--text-tertiary); display: flex; justify-content: space-between; align-items: center; }
+
+    /* Floating CS button */
+    .fab-cs {
+      position: absolute; right: 14px; bottom: 80px; z-index: 22;
+      width: 46px; height: 46px; border-radius: 50%; border: none;
+      background: var(--brand-gradient); color: #fff; font-size: 20px;
+      box-shadow: var(--shadow-float); cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+    }
+
+    /* Filter Pills */
+    .pill-row { display: flex; gap: 8px; overflow-x: auto; padding: 10px 14px; background: #fff; border-bottom: 1px solid var(--border-subtle); }
+    .pill-row::-webkit-scrollbar { display: none; }
+    .pill {
+      padding: 6px 13px; border-radius: 999px; font-size: 12px; font-weight: 600;
+      border: 1px solid var(--border-subtle); background: var(--bg-canvas); color: var(--text-secondary);
+      white-space: nowrap; cursor: pointer;
+    }
+    .pill.active { background: var(--brand-primary-soft); color: var(--brand-primary); border-color: #FFC7A3; }
+
+    /* Deals Cards */
+    .deal-merchant-card { padding: 14px; margin-bottom: 12px; }
+    .dm-header { display: flex; gap: 10px; padding-bottom: 12px; border-bottom: 1px dashed var(--border-subtle); }
+    .dm-thumb { width: 58px; height: 58px; border-radius: 12px; font-size: 26px; }
+    .dm-info { flex: 1; min-width: 0; }
+    .dm-name { font-size: 15px; font-weight: 700; }
+    .dm-loc { font-size: 11px; color: var(--text-tertiary); margin-top: 3px; }
+    .dm-actions { display: flex; gap: 6px; margin-top: 6px; }
+    .mini-btn {
+      font-size: 10px; padding: 3px 8px; border-radius: 999px; border: 1px solid var(--border-subtle);
+      background: var(--bg-canvas); color: var(--text-secondary); cursor: pointer;
+    }
+    .deal-pkg-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 11px 0 2px; cursor: pointer;
+    }
+    .deal-pkg-row + .deal-pkg-row { border-top: 1px solid var(--border-subtle); margin-top: 8px; }
+
+    /* Delivery Store List */
+    .store-card { padding: 12px; margin-bottom: 10px; display: flex; gap: 12px; cursor: pointer; }
+    .store-thumb { width: 78px; height: 78px; border-radius: 12px; font-size: 32px; }
+    .store-body { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; }
+    .store-name { font-size: 15px; font-weight: 700; display: flex; align-items: center; justify-content: space-between; }
+    .store-stats { font-size: 11px; color: var(--text-secondary); display: flex; gap: 8px; align-items: center; margin-top: 3px; }
+    .store-stats .star { color: var(--brand-amber); font-weight: 700; }
+    .store-delivery-meta { font-size: 11px; color: var(--text-tertiary); margin-top: 4px; display: flex; justify-content: space-between; }
+
+    /* Store Detail Split Menu */
+    .store-hero { background: linear-gradient(135deg, #2D241E 0%, #4A3525 100%); color: #fff; padding: 14px; }
+    .menu-layout { display: flex; height: calc(100% - 118px); min-height: 460px; background: #fff; }
+    .menu-cats { width: 88px; background: var(--bg-canvas); overflow-y: auto; flex-shrink: 0; }
+    .menu-cat-btn {
+      width: 100%; border: none; background: transparent; padding: 14px 8px; font-size: 12px;
+      color: var(--text-secondary); text-align: center; cursor: pointer; position: relative;
+    }
+    .menu-cat-btn.active { background: #fff; color: var(--brand-primary); font-weight: 700; }
+    .menu-cat-btn.active::before {
+      content: ''; position: absolute; left: 0; top: 14px; bottom: 14px; width: 3px;
+      background: var(--brand-primary); border-radius: 0 3px 3px 0;
+    }
+    .menu-items { flex: 1; overflow-y: auto; padding: 10px 12px 96px; }
+    .dish-row { display: flex; gap: 10px; padding-bottom: 14px; margin-bottom: 14px; border-bottom: 1px solid var(--border-subtle); }
+    .dish-thumb { width: 68px; height: 68px; border-radius: 10px; font-size: 28px; }
+    .dish-info { flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
+    .stepper { display: flex; align-items: center; gap: 8px; }
+    .step-btn {
+      width: 24px; height: 24px; border-radius: 50%; border: 1px solid var(--brand-primary);
+      background: #fff; color: var(--brand-primary); font-weight: 800; font-size: 15px;
+      display: flex; align-items: center; justify-content: center; cursor: pointer; line-height: 1;
+    }
+    .step-btn.plus { background: var(--brand-gradient); color: #fff; border: none; }
+
+    /* Bottom Floating Cart Bar */
+    .cart-bar {
+      position: absolute; left: 12px; right: 12px; bottom: 14px; height: 54px;
+      background: #1F232D; color: #fff; border-radius: 999px;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 6px 0 16px; box-shadow: 0 10px 26px rgba(15, 23, 42, 0.28); z-index: 30;
+    }
+    .cart-left { display: flex; align-items: center; gap: 10px; cursor: pointer; }
+    .cart-icon-wrap { position: relative; font-size: 22px; }
+    .cart-badge {
+      position: absolute; top: -5px; right: -8px; min-width: 17px; height: 17px;
+      background: var(--brand-primary); color: #fff; font-size: 10px; font-weight: 700;
+      border-radius: 999px; display: flex; align-items: center; justify-content: center; padding: 0 4px;
+    }
+    .cart-cta {
+      height: 42px; border-radius: 999px; border: none; padding: 0 20px;
+      background: var(--brand-gradient); color: #fff; font-size: 13px; font-weight: 700; cursor: pointer;
+    }
+    .cart-cta:disabled { background: #4B5162; color: #A0A6B5; cursor: not-allowed; }
+
+    /* Services Directory & Showcase Listing */
+    .service-group-card { padding: 14px; margin-bottom: 12px; }
+    .sg-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+    .sg-tile {
+      padding: 12px; border-radius: 12px; background: var(--bg-canvas);
+      border: 1px solid var(--border-subtle); display: flex; align-items: center; gap: 10px;
+      cursor: pointer; transition: all .15s;
+    }
+    .sg-tile:hover { border-color: var(--brand-primary); background: var(--brand-primary-soft); }
+    .sg-tile.disabled { opacity: 0.58; cursor: default; }
+    .sg-tile .ico { font-size: 24px; }
+    .sg-tile .name { font-size: 13px; font-weight: 700; }
+    .sg-tile .sub { font-size: 10px; color: var(--text-tertiary); margin-top: 2px; }
+
+    .listing-card { padding: 12px; margin-bottom: 10px; display: flex; gap: 12px; cursor: pointer; }
+    .listing-thumb { width: 96px; height: 96px; border-radius: 12px; font-size: 36px; }
+    .listing-body { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; }
+    .listing-title { font-size: 14px; font-weight: 700; line-height: 1.35; }
+    .listing-attrs { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 5px; }
+    .listing-foot { display: flex; align-items: center; justify-content: space-between; margin-top: 6px; }
+
+    /* Detail Sticky Bottom Bar */
+    .detail-bottom {
+      position: sticky; bottom: 0; left: 0; right: 0;
+      background: #fff; border-top: 1px solid var(--border-subtle);
+      padding: 10px 14px 16px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      z-index: 26;
+    }
+    .detail-spec-grid {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px;
+      background: var(--bg-canvas); border-radius: 12px; padding: 12px; margin-top: 12px;
+    }
+    .spec-cell .k { font-size: 11px; color: var(--text-tertiary); }
+    .spec-cell .v { font-size: 13px; font-weight: 700; margin-top: 2px; }
+
+    /* Payment Radio Card */
+    .pay-option {
+      display: flex; align-items: flex-start; gap: 10px; padding: 12px;
+      border: 1.5px solid var(--border-subtle); border-radius: 12px; cursor: pointer; margin-top: 8px;
+    }
+    .pay-option.selected { border-color: var(--brand-primary); background: var(--brand-primary-soft); }
+    .pay-option.disabled { opacity: 0.55; background: var(--bg-muted); cursor: not-allowed; }
+    .radio-dot {
+      width: 18px; height: 18px; border-radius: 50%; border: 2px solid #C5CBD6;
+      margin-top: 2px; flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+    }
+    .pay-option.selected .radio-dot { border-color: var(--brand-primary); }
+    .pay-option.selected .radio-dot::after { content: ''; width: 9px; height: 9px; border-radius: 50%; background: var(--brand-primary); }
+
+    /* Mine Profile */
+    .mine-hero {
+      background: var(--brand-gradient); color: #fff; padding: 16px 16px 34px;
+      display: flex; align-items: center; gap: 12px;
+    }
+    .avatar {
+      width: 54px; height: 54px; border-radius: 50%; background: rgba(255,255,255,0.22);
+      border: 2px solid rgba(255,255,255,0.7); display: flex; align-items: center; justify-content: center; font-size: 24px;
+    }
+    .mine-orders-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; text-align: center; padding-top: 10px; }
+    .mo-item { display: flex; flex-direction: column; align-items: center; gap: 5px; font-size: 11px; color: var(--text-secondary); cursor: pointer; }
+    .mo-item span.ico { font-size: 20px; }
+
+    .menu-list-row {
+      display: flex; align-items: center; justify-content: space-between; padding: 13px 14px;
+      border-bottom: 1px solid var(--border-subtle); font-size: 13px; cursor: pointer;
+    }
+    .menu-list-row:last-child { border-bottom: none; }
+
+    /* Modal / Bottom Sheet inside Phone */
+    .sheet-mask {
+      position: absolute; inset: 0; background: rgba(15, 23, 42, 0.48);
+      z-index: 40; display: none; align-items: flex-end; justify-content: center;
+    }
+    .sheet-mask.open { display: flex; }
+    .sheet-body {
+      width: 100%; background: #fff; border-radius: 22px 22px 0 0;
+      padding: 18px 16px 26px; max-height: 78%; overflow-y: auto;
+      animation: slideUp .2s ease-out;
+    }
+    @keyframes slideUp { from { transform: translateY(24px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+    .sheet-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .sheet-close { border: none; background: var(--bg-muted); width: 28px; height: 28px; border-radius: 50%; cursor: pointer; font-size: 15px; }
+
+    .contact-channel-btn {
+      width: 100%; display: flex; align-items: center; justify-content: space-between;
+      padding: 12px 14px; border-radius: 12px; border: 1px solid var(--border-subtle);
+      background: #fff; margin-bottom: 8px; cursor: pointer; text-align: left;
+    }
+    .contact-channel-btn:hover { background: var(--bg-canvas); }
+
+    /* Toast */
+    .toast {
+      position: absolute; top: 96px; left: 50%; transform: translateX(-50%);
+      background: rgba(26, 29, 36, 0.9); color: #fff; font-size: 12px; font-weight: 500;
+      padding: 9px 16px; border-radius: 999px; z-index: 60; white-space: nowrap;
+      opacity: 0; pointer-events: none; transition: opacity .2s;
+    }
+    .toast.show { opacity: 1; }
+
+    /* Empty State */
+    .empty-state {
+      text-align: center; padding: 48px 24px; color: var(--text-tertiary);
+    }
+    .empty-state .ico { font-size: 44px; margin-bottom: 10px; }
+    .empty-state h4 { font-size: 15px; color: var(--text-primary); margin-bottom: 6px; }
+    .empty-state p { font-size: 12px; line-height: 1.5; margin-bottom: 16px; }
+
+    @media (max-width: 820px) {
+      body { padding: 0; background: var(--bg-canvas); }
+      .inspector { display: none; }
+      .phone-frame { width: 100vw; height: 100vh; border-radius: 0; border: none; box-shadow: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Desktop Prototype Inspector -->
+  <aside class="inspector">
+    <div>
+      <h1>索马里南部华人生活 <span class="badge">UI 原型 v0.5</span></h1>
+      <p class="desc">暖橙 / 琥珀金视觉体系 · 严格对照 <code>docs/spec.md</code>：固定索马里南部、全美元标价、无文章/发帖入口、展示型商品仅联系不交易。</p>
+    </div>
+
+    <div class="ins-section">
+      <div class="ins-title">快速跳转页面（10 页核心闭环）</div>
+      <div class="nav-grid" id="inspectorNav"></div>
+    </div>
+
+    <div class="ins-section">
+      <div class="ins-title">业务边界状态模拟</div>
+      <div class="toggle-row">
+        <span>商家线下余额不足（禁选线下支付）</span>
+        <button class="switch" id="toggleLowBalance" aria-label="模拟余额不足"></button>
+      </div>
+      <div class="toggle-row">
+        <span>展示型列表空状态（测试返回/换类）</span>
+        <button class="switch" id="toggleEmptyList" aria-label="模拟空列表"></button>
+      </div>
+    </div>
+
+    <div class="ins-section">
+      <div class="ins-title">设计系统色板</div>
+      <div class="swatch-row">
+        <span class="swatch"><i style="background:#FF6B1A"></i>主暖橙 #FF6B1A</span>
+        <span class="swatch"><i style="background:#D98A1A"></i>琥珀金 #D98A1A</span>
+        <span class="swatch"><i style="background:#F5F6F8;border:1px solid #ddd"></i>画布 #F5F6F8</span>
+        <span class="swatch"><i style="background:#1A1D24"></i>主文字 #1A1D24</span>
+      </div>
+    </div>
+
+    <div class="ins-section">
+      <div class="ins-title">需求红线核对</div>
+      <ul class="check-list">
+        <li>仅索马里南部，无切城入口</li>
+        <li>底栏：首页 / 团购 / 外卖 / 本地服务 / 我的</li>
+        <li>已彻底移除文章流、发帖、我的文章</li>
+        <li>四类展示型商品无加购、无下单、无支付</li>
+        <li>详情页仅显示本店启用的联系方式渠道</li>
+        <li>面议/仅交换不显示 $0；其余统一 USD</li>
+      </ul>
+    </div>
+  </aside>
+
+  <!-- Mobile Mini Program Simulator -->
+  <main class="phone-frame">
+    <header class="mp-header orange" id="mpHeader">
+      <div class="status-bar">
+        <span>15:24</span>
+        <span>5G ▮▮▮ 🔋</span>
+      </div>
+      <div class="nav-bar" id="mpNavBar"></div>
+    </header>
+
+    <section class="viewport" id="viewport"></section>
+
+    <button class="fab-cs" id="fabCs" title="平台客服" onclick="openPlatformCS()">💬</button>
+
+    <nav class="tab-bar" id="tabBar">
+      <button class="tab-item active" data-tab="home" onclick="goTab('home')">
+        <svg viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z"/></svg>
+        <span>首页</span>
+      </button>
+      <button class="tab-item" data-tab="deals" onclick="goTab('deals')">
+        <svg viewBox="0 0 24 24"><path d="M4 7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v3a2 2 0 0 0 0 4v3a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-3a2 2 0 0 0 0-4V7z"/><path d="M10 8v8"/></svg>
+        <span>团购</span>
+      </button>
+      <button class="tab-item" data-tab="delivery" onclick="goTab('delivery')">
+        <svg viewBox="0 0 24 24"><path d="M4 15h11l2-5H7l-3 5z"/><circle cx="7.5" cy="18" r="2"/><circle cx="16.5" cy="18" r="2"/><path d="M15 10l2-4h3"/></svg>
+        <span>外卖</span>
+      </button>
+      <button class="tab-item" data-tab="services" onclick="goTab('services')">
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+        <span>本地服务</span>
+      </button>
+      <button class="tab-item" data-tab="mine" onclick="goTab('mine')">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-3.8 3.6-6 8-6s8 2.2 8 6"/></svg>
+        <span>我的</span>
+      </button>
+    </nav>
+
+    <!-- Bottom Sheet / Modal -->
+    <div class="sheet-mask" id="sheetMask" onclick="if(event.target===this) closeSheet()">
+      <div class="sheet-body" id="sheetBody"></div>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast"></div>
+  </main>
+
+  <script>
+    // ===================== MOCK DATA (100% USD & Southern Somalia) =====================
+    const BANNERS = [
+      {
+        title: '索马里南部 · 华人餐饮美食季',
+        sub: '严选川湘粤菜 · 外卖自配极速达 · 到店团购低至 7 折',
+        tag: '平台推荐',
+        bg: 'linear-gradient(135deg, #FF7424 0%, #D9480F 100%)',
+        action: () => goTab('deals')
+      },
+      {
+        title: '本地严选二手车 · 平台审核上架',
+        sub: '丰田陆巡 / 皮卡现车实拍 · 仅展示真实商家联系方式',
+        tag: '本地服务',
+        bg: 'linear-gradient(135deg, #2D3748 0%, #1A202C 100%)',
+        action: () => openListingCategory('used-cars')
+      },
+      {
+        title: '华人租房 & 招工专区',
+        sub: '摩加迪沙核心片区安保公寓 · 驻地高薪急聘',
+        tag: '人工审核',
+        bg: 'linear-gradient(135deg, #D98A1A 0%, #9C5A08 100%)',
+        action: () => openListingCategory('housing')
+      }
+    ];
+
+    const LISTING_CATEGORIES = {
+      'used-cars': {
+        key: 'used-cars', name: '二手车买卖', group: '二手交易', icon: '🚙',
+        cta: '联系看车', bg: '#FFF3EB', color: '#E8520A'
+      },
+      'barter': {
+        key: 'barter', name: '二手易货', group: '二手交易', icon: '🔄',
+        cta: '联系交换', bg: '#FEF7E6', color: '#C27803'
+      },
+      'jobs': {
+        key: 'jobs', name: '招工找工', group: '工作与住房', icon: '💼',
+        cta: '联系洽谈', bg: '#EFF6FF', color: '#1D4ED8'
+      },
+      'housing': {
+        key: 'housing', name: '华人租房', group: '工作与住房', icon: '🏠',
+        cta: '联系看房', bg: '#ECFDF3', color: '#15803D'
+      }
+    };
+
+    const LISTINGS = [
+      {
+        id: 'car-1', cat: 'used-cars',
+        title: '2019款 丰田陆地巡洋舰 LC200 4.0L V6 白色',
+        emoji: '🚙', grad: 'linear-gradient(135deg, #334155, #64748B)',
+        priceType: 'usd', price: 32500, priceUnit: '',
+        area: '机场路片区', merchant: '东非华兴车行', verified: true,
+        summaryTags: ['2019年', '6.8万公里', '原版原漆'],
+        specs: [
+          ['品牌车型', '丰田 Land Cruiser LC200'],
+          ['上牌年份', '2019年'],
+          ['表显里程', '68,000 km'],
+          ['车况说明', '一手自用，无事故，定期保养'],
+          ['所在地区', '索马里南部 · 机场路片区'],
+          ['审核状态', '平台审核通过']
+        ],
+        desc: '项目部自用退换车辆，空调制冷强劲，底盘扎实，适合索马里南部日常通勤与工地巡检。支持现场验车试驾。',
+        contacts: { phone: '+252 61 555 0198', wechat: 'huaxing_auto_so', wxQr: true, whatsapp: '+252615550198', platformCs: true }
+      },
+      {
+        id: 'car-2', cat: 'used-cars',
+        title: '2021款 丰田海拉克斯 Hilux 双排四驱柴油皮卡',
+        emoji: '🛻', grad: 'linear-gradient(135deg, #475569, #94A3B8)',
+        priceType: 'negotiable', price: null, priceUnit: '',
+        area: '港口周边', merchant: '中索诚达汽贸', verified: true,
+        summaryTags: ['2021年', '4.1万公里', '四驱柴油'],
+        specs: [
+          ['品牌车型', '丰田 Hilux 2.8D 4WD'],
+          ['上牌年份', '2021年'],
+          ['表显里程', '41,200 km'],
+          ['车况说明', '全车加装防滚架与货箱宝'],
+          ['所在地区', '索马里南部 · 港口周边'],
+          ['审核状态', '平台审核通过']
+        ],
+        desc: '车况极佳，手续齐全，价格面议。仅支持电话或微信联系看车。',
+        contacts: { phone: '+252 61 555 0244', wechat: 'chengda_car88', wxQr: false, whatsapp: '', platformCs: true }
+      },
+      {
+        id: 'barter-1', cat: 'barter',
+        title: '95新 华为路由 + 备用太阳能逆变器 诚心置换',
+        emoji: '🔋', grad: 'linear-gradient(135deg, #B45309, #F59E0B)',
+        priceType: 'exchange_only', price: null, priceUnit: '',
+        area: '摩加迪沙核心区', merchant: '老陈五金百货', verified: true,
+        summaryTags: ['95新', '期望换：商用电饭煲/小冰箱'],
+        specs: [
+          ['物品成色', '95新（仅测试通电）'],
+          ['期望交换物', '商用大容量电饭煲或宿舍小冰箱'],
+          ['参考价格', '仅交换'],
+          ['所在地区', '索马里南部 · 摩加迪沙核心区']
+        ],
+        desc: '仓库多余全新级备用电源逆变器与路由器，不单独售卖，仅置换营地生活家电，当面验货交换。',
+        contacts: { phone: '', wechat: 'laochen_so2026', wxQr: true, whatsapp: '+252615550871', platformCs: true }
+      },
+      {
+        id: 'barter-2', cat: 'barter',
+        title: '九成新 办公会议桌椅一套（6人位）可换建材工具',
+        emoji: '🪑', grad: 'linear-gradient(135deg, #92400E, #D97706)',
+        priceType: 'usd', price: 260, priceUnit: '参考价',
+        area: '机场路片区', merchant: '海港贸易商行', verified: true,
+        summaryTags: ['九成新', '期望换：电钻/切割机'],
+        specs: [
+          ['物品成色', '九成新'],
+          ['期望交换物', '电动工具套装或等值物品'],
+          ['参考价格', '$260'],
+          ['所在地区', '索马里南部 · 机场路片区']
+        ],
+        desc: '办公室搬迁闲置，桌面无划痕，支持以物易物或现场洽谈。',
+        contacts: { phone: '+252 61 555 0399', wechat: '', wxQr: false, whatsapp: '+252615550399', platformCs: false }
+      },
+      {
+        id: 'job-1', cat: 'jobs',
+        title: '【招聘】中资贸易公司诚聘财务出纳 / 仓储主管',
+        emoji: '💼', grad: 'linear-gradient(135deg, #1D4ED8, #3B82F6)',
+        priceType: 'usd', price: 2800, priceUnit: '/月',
+        area: '港口周边', merchant: '兴海国际贸易', verified: true,
+        summaryTags: ['招聘', '包吃住', '英语日常沟通'],
+        specs: [
+          ['类型', '企业招聘'],
+          ['岗位名称', '财务出纳 / 仓储主管'],
+          ['工作地点', '索马里南部 · 港口周边营地'],
+          ['薪资待遇', '$2,800 / 月（包食宿机票）'],
+          ['岗位要求', '2年以上海外仓或财务经验，会基础英语']
+        ],
+        desc: '正规中资贸易企业，独立安保院落，中餐厨师配餐，做满半年享带薪休假。欢迎微信或电话详谈。',
+        contacts: { phone: '+252 61 555 0611', wechat: 'xinghai_hr', wxQr: true, whatsapp: '', platformCs: true }
+      },
+      {
+        id: 'job-2', cat: 'jobs',
+        title: '【求职】资深中餐川湘菜大厨求职（现居索马里南部）',
+        emoji: '👨‍🍳', grad: 'linear-gradient(135deg, #0F766E, #14B8A6)',
+        priceType: 'negotiable', price: null, priceUnit: '',
+        area: '摩加迪沙核心区', merchant: '平台核验个人服务方', verified: true,
+        summaryTags: ['求职', '10年工龄', '随时到岗'],
+        specs: [
+          ['类型', '个人求职'],
+          ['意向岗位', '项目部大厨 / 华人餐厅主厨'],
+          ['所在地点', '索马里南部 · 摩加迪沙核心区'],
+          ['期望薪资', '面议'],
+          ['个人简介', '擅长川湘菜、东北菜及团餐，适应海外营地环境']
+        ],
+        desc: '人已在索马里南部，签证有效，可随时试菜上岗。',
+        contacts: { phone: '+252 61 555 0722', wechat: 'chef_wang_so', wxQr: false, whatsapp: '+252615550722', platformCs: true }
+      },
+      {
+        id: 'house-1', cat: 'housing',
+        title: '机场路安保大院 · 精装两室一厅 24h双电源供水',
+        emoji: '🏠', grad: 'linear-gradient(135deg, #15803D, #22C55E)',
+        priceType: 'usd', price: 850, priceUnit: '/月',
+        area: '机场路片区', merchant: '安居华人置业', verified: true,
+        summaryTags: ['2室1厅', '押一付三', '随时入住'],
+        specs: [
+          ['所在区域', '索马里南部 · 机场路片区'],
+          ['房屋户型', '2室1厅1卫（88㎡）'],
+          ['租金与租期', '$850 / 月（半年起租）'],
+          ['押金方式', '押一付三'],
+          ['可入住日期', '随时入住']
+        ],
+        desc: '华人集中居住大院，24小时门岗值守，配独立柴油发电机与净水系统，家具家电齐全拎包入住。',
+        contacts: { phone: '+252 61 555 0901', wechat: 'anju_somalia', wxQr: true, whatsapp: '+252615550901', platformCs: true }
+      }
+    ];
+
+    const DEALS_MERCHANTS = [
+      {
+        id: 'dm-1', name: '蜀香阁中餐厅', area: '机场路片区 · 华人商贸城2楼', hours: '10:30 - 22:30',
+        emoji: '🍲', grad: 'linear-gradient(135deg, #DC2626, #F97316)',
+        phone: '+252 61 555 1101', wechat: 'shuxiangge_so',
+        packages: [
+          {
+            id: 'pkg-1', title: '川味招牌双人套餐（水煮鱼+回锅肉）', price: 24.00, orig: 34.00, sold: 186,
+            mode: '到店核销 / 支持自配',
+            items: ['招牌麻辣水煮鱼（中份）×1', '农家小炒回锅肉 ×1', '蒜蓉时蔬 ×1', '泰国香米饭 ×2', '冰镇酸梅汤 ×2'],
+            validity: '购买后 30 天内有效（周末节假日通用）',
+            refund: '未使用随时全额退；到店出示核销码，核销后不可重复使用。',
+            note: '仅限大厅堂食核销，不含包厢费。'
+          },
+          {
+            id: 'pkg-2', title: '工作日单人干饭套餐（盖浇饭+例汤）', price: 9.50, orig: 13.00, sold: 412,
+            mode: '到店核销',
+            items: ['青椒肉丝 / 鱼香肉丝盖饭（2选1）×1', '每日例汤 ×1', '冰红茶 ×1'],
+            validity: '购买后 15 天内有效',
+            refund: '未核销支持随时退款；过期自动退。',
+            note: '无需预约，高峰期可能需要等位。'
+          }
+        ]
+      },
+      {
+        id: 'dm-2', name: '东北铁锅炖 & 炭火烧烤', area: '摩加迪沙核心区 · 友谊路8号', hours: '11:00 - 01:00',
+        emoji: '🍢', grad: 'linear-gradient(135deg, #B45309, #EA580C)',
+        phone: '+252 61 555 1208', wechat: 'dongbei_bbq_so',
+        packages: [
+          {
+            id: 'pkg-3', title: '深夜撸串四人欢聚套餐（含饮品）', price: 42.00, orig: 58.00, sold: 94,
+            mode: '到店核销',
+            items: ['炭烤羊肉串 ×20', '烤鸡翅中 ×8', '锡纸金针菇 ×1', '拍黄瓜 + 烤茄子 ×1', '冰镇可乐/雪碧 ×4'],
+            validity: '购买后 30 天内有效（17:00-01:00可用）',
+            refund: '未核销可随时退；核销后不可重复使用。',
+            note: '不含包厢，超出套餐内容按店内美元菜单另付。'
+          }
+        ]
+      }
+    ];
+
+    const STORES = [
+      {
+        id: 'st-1', name: '湘味小厨（机场路店）', rating: 4.9, sold: 628, minOrder: 10, deliveryFee: 2.00, time: '32分钟',
+        emoji: '🍛', grad: 'linear-gradient(135deg, #EA580C, #FB923C)',
+        tags: ['商家自配送', '支持线下美元', '现炒热菜'],
+        notice: '由本店骑手自配送，配送费按平台统一标准收取。',
+        categories: ['热销招牌', '精品小炒', '主食面点', '冰爽饮品'],
+        dishes: [
+          { id: 'd-1', cat: '热销招牌', name: '辣椒炒肉（配米饭）', price: 11.50, sold: 234, emoji: '🥩', desc: '湘菜灵魂，鲜嫩入味，附赠泰国香米饭' },
+          { id: 'd-2', cat: '热销招牌', name: '剁椒鱼头（半份）', price: 16.00, sold: 118, emoji: '🐟', desc: '自制坛子剁椒，鲜辣过瘾' },
+          { id: 'd-3', cat: '精品小炒', name: '干锅手撕包菜', price: 8.00, sold: 165, emoji: '🥬', desc: '大火爆炒，爽脆下饭' },
+          { id: 'd-4', cat: '精品小炒', name: '番茄炒鸡蛋', price: 7.50, sold: 192, emoji: '🍅', desc: '家常经典，酸甜适口' },
+          { id: 'd-5', cat: '主食面点', name: '扬州蛋炒饭', price: 8.50, sold: 144, emoji: '🍚', desc: '粒粒分明，配火腿虾仁' },
+          { id: 'd-6', cat: '冰爽饮品', name: '手打柠檬红茶', price: 3.50, sold: 310, emoji: '🧋', desc: '现捣香水柠檬，解辣解腻' }
+        ]
+      },
+      {
+        id: 'st-2', name: '海港华人便利超市', rating: 4.8, sold: 410, minOrder: 15, deliveryFee: 2.50, time: '40分钟',
+        emoji: '🛒', grad: 'linear-gradient(135deg, #D97706, #FBBF24)',
+        tags: ['商家自配送', '国货零食', '粮油调味'],
+        notice: '国内直采调味品、速食泡面、冰镇饮料，商家自配送上门。',
+        categories: ['热销招牌', '方便速食', '冰爽饮品'],
+        dishes: [
+          { id: 'd-7', cat: '热销招牌', name: '老干妈风味豆豉（280g）', price: 4.50, sold: 290, emoji: '🫙', desc: '海外华人必备下饭神器' },
+          { id: 'd-8', cat: '方便速食', name: '康师傅红烧牛肉面（5连包）', price: 6.50, sold: 215, emoji: '🍜', desc: '经典红烧口味' },
+          { id: 'd-9', cat: '冰爽饮品', name: '王老吉凉茶（6罐装）', price: 8.00, sold: 178, emoji: '🥫', desc: '冰镇现货，防暑降温' }
+        ]
+      }
+    ];
+
+    // ===================== APP STATE =====================
+    const state = {
+      screen: 'home', // home, deals, deal-detail, delivery, store-detail, checkout, services, listing-list, listing-detail, mine
+      history: [],
+      bannerIdx: 0,
+      dealFilter: '全部',
+      deliverySort: '综合排序',
+      selectedDeal: DEALS_MERCHANTS[0].packages[0],
+      selectedDealMerchant: DEALS_MERCHANTS[0],
+      selectedStore: STORES[0],
+      activeMenuCat: '热销招牌',
+      cart: {}, // { dishId: qty }
+      payMethod: 'wechat', // wechat | offline
+      selectedCategory: 'used-cars',
+      selectedArea: '全部区域',
+      selectedListing: LISTINGS[0],
+      // Demo edge toggles
+      simLowBalance: false,
+      simEmptyList: false
+    };
+
+    const INSPECTOR_PAGES = [
+      { id: 'home', label: '1. 首页' },
+      { id: 'deals', label: '2. 团购频道' },
+      { id: 'deal-detail', label: '3. 团购详情' },
+      { id: 'delivery', label: '4. 外卖频道' },
+      { id: 'store-detail', label: '5. 外卖点单' },
+      { id: 'checkout', label: '6. 外卖结算' },
+      { id: 'services', label: '7. 本地服务' },
+      { id: 'listing-list', label: '8. 展示商品列表' },
+      { id: 'listing-detail', label: '9. 展示商品详情' },
+      { id: 'mine', label: '10. 我的' }
+    ];
+
+    // ===================== HELPERS =====================
+    const fmtUSD = (n) => '$' + Number(n).toFixed(n % 1 === 0 ? 0 : 2);
+    const fmtUSD2 = (n) => '$' + Number(n).toFixed(2);
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+    }
+
+    function openSheet(html) {
+      document.getElementById('sheetBody').innerHTML = html;
+      document.getElementById('sheetMask').classList.add('open');
+    }
+    function closeSheet() {
+      document.getElementById('sheetMask').classList.remove('open');
+    }
+
+    function navigate(screen, pushHistory = true) {
+      if (pushHistory && state.screen !== screen) {
+        state.history.push(state.screen);
+      }
+      state.screen = screen;
+      render();
+      document.getElementById('viewport').scrollTop = 0;
+    }
+
+    function goTab(tab) {
+      state.history = [];
+      state.screen = tab;
+      render();
+      document.getElementById('viewport').scrollTop = 0;
+    }
+
+    function goBack() {
+      const prev = state.history.pop();
+      state.screen = prev || 'home';
+      render();
+      document.getElementById('viewport').scrollTop = 0;
+    }
+
+    function openListingCategory(catKey) {
+      state.selectedCategory = catKey;
+      navigate('listing-list');
+    }
+
+    function openListingDetail(id) {
+      const item = LISTINGS.find(l => l.id === id);
+      if (item) {
+        state.selectedListing = item;
+        state.selectedCategory = item.cat;
+        navigate('listing-detail');
+      }
+    }
+
+    function openDealDetail(merchantId, pkgId) {
+      const m = DEALS_MERCHANTS.find(x => x.id === merchantId);
+      const p = m?.packages.find(x => x.id === pkgId);
+      if (m && p) {
+        state.selectedDealMerchant = m;
+        state.selectedDeal = p;
+        navigate('deal-detail');
+      }
+    }
+
+    function openStoreDetail(storeId) {
+      const s = STORES.find(x => x.id === storeId);
+      if (s) {
+        if (state.selectedStore.id !== s.id) {
+          state.cart = {};
+        }
+        state.selectedStore = s;
+        state.activeMenuCat = s.categories[0];
+        navigate('store-detail');
+      }
+    }
+
+    function updateCart(dishId, delta) {
+      const next = (state.cart[dishId] || 0) + delta;
+      if (next <= 0) delete state.cart[dishId];
+      else state.cart[dishId] = next;
+      render();
+    }
+
+    function getCartSummary() {
+      let count = 0, subtotal = 0;
+      const items = [];
+      for (const dish of state.selectedStore.dishes) {
+        const qty = state.cart[dish.id] || 0;
+        if (qty > 0) {
+          count += qty;
+          subtotal += dish.price * qty;
+          items.push({ ...dish, qty });
+        }
+      }
+      return { count, subtotal, items };
+    }
+
+    function renderListingPrice(item) {
+      if (item.priceType === 'negotiable') return `<span class="price-tag-alt">面议</span>`;
+      if (item.priceType === 'exchange_only') return `<span class="price-tag-alt">仅交换</span>`;
+      return `<span class="price"><span class="sym">$</span>${Number(item.price).toLocaleString()}</span>${item.priceUnit ? `<span style="font-size:11px;color:var(--text-tertiary);margin-left:2px">${item.priceUnit}</span>` : ''}`;
+    }
+
+    // ===================== MODALS =====================
+    function openPlatformCS() {
+      openSheet(`
+        <div class="sheet-head">
+          <h3 style="font-size:16px">平台中文客服（索马里南部）</h3>
+          <button class="sheet-close" onclick="closeSheet()">×</button>
+        </div>
+        <p style="font-size:12px;color:var(--text-secondary);margin-bottom:14px">服务时间：当地 08:00 - 23:00 · 商家入驻、订单售后、信息核验均可咨询</p>
+        <button class="contact-channel-btn" onclick="showToast('已复制平台客服微信号：somalia_life_cs');closeSheet()">
+          <div><div style="font-weight:700;font-size:13px">💬 复制客服微信号</div><div style="font-size:11px;color:var(--text-tertiary)">somalia_life_cs</div></div>
+          <span class="tag tag-green">复制</span>
+        </button>
+        <button class="contact-channel-btn" onclick="showToast('正在调起拨号：+252 61 500 8888');closeSheet()">
+          <div><div style="font-weight:700;font-size:13px">📞 拨打客服热线</div><div style="font-size:11px;color:var(--text-tertiary)">+252 61 500 8888</div></div>
+          <span class="tag tag-orange">拨号</span>
+        </button>
+      `);
+    }
+
+    function openContactSheet(item) {
+      const c = item.contacts;
+      const rows = [];
+      if (c.phone) {
+        rows.push(`
+          <button class="contact-channel-btn" onclick="showToast('调起拨号：${c.phone}');closeSheet()">
+            <div><div style="font-weight:700;font-size:13px">📞 拨打电话</div><div style="font-size:11px;color:var(--text-tertiary)">${c.phone}</div></div>
+            <span class="tag tag-orange">立即拨打</span>
+          </button>`);
+      }
+      if (c.wechat) {
+        rows.push(`
+          <button class="contact-channel-btn" onclick="showToast('已复制微信号：${c.wechat}');closeSheet()">
+            <div><div style="font-weight:700;font-size:13px">💬 复制微信号</div><div style="font-size:11px;color:var(--text-tertiary)">${c.wechat}</div></div>
+            <span class="tag tag-green">一键复制</span>
+          </button>`);
+      }
+      if (c.wxQr) {
+        rows.push(`
+          <button class="contact-channel-btn" onclick="openQrModal('${item.merchant}', '${c.wechat || '已认证微信'}')">
+            <div><div style="font-weight:700;font-size:13px">📱 查看微信二维码</div><div style="font-size:11px;color:var(--text-tertiary)">长按识别添加商家微信</div></div>
+            <span class="tag tag-green">查看码</span>
+          </button>`);
+      }
+      if (c.whatsapp) {
+        rows.push(`
+          <button class="contact-channel-btn" onclick="showToast('已复制 WhatsApp：${c.whatsapp}');closeSheet()">
+            <div><div style="font-weight:700;font-size:13px">🟢 WhatsApp 联系</div><div style="font-size:11px;color:var(--text-tertiary)">${c.whatsapp}</div></div>
+            <span class="tag tag-green">复制/联系</span>
+          </button>`);
+      }
+      if (c.platformCs) {
+        rows.push(`
+          <button class="contact-channel-btn" onclick="openPlatformCS()">
+            <div><div style="font-weight:700;font-size:13px">🎧 联系平台客服协助对接</div><div style="font-size:11px;color:var(--text-tertiary)">平台中文客服协助沟通</div></div>
+            <span class="tag tag-amber">去咨询</span>
+          </button>`);
+      }
+
+      openSheet(`
+        <div class="sheet-head">
+          <h3 style="font-size:16px">${LISTING_CATEGORIES[item.cat].cta} · ${item.merchant}</h3>
+          <button class="sheet-close" onclick="closeSheet()">×</button>
+        </div>
+        <div style="font-size:11px;color:var(--text-secondary);background:var(--brand-amber-soft);padding:8px 10px;border-radius:10px;margin-bottom:12px">
+          仅展示该商家在后台已启用并配置完整的联系方式（本类商品仅作展示，不产生平台订单或佣金）。
+        </div>
+        ${rows.join('')}
+      `);
+    }
+
+    function openQrModal(name, wx) {
+      openSheet(`
+        <div class="sheet-head">
+          <h3 style="font-size:16px">${name} · 微信二维码</h3>
+          <button class="sheet-close" onclick="closeSheet()">×</button>
+        </div>
+        <div style="text-align:center;padding:12px 0 8px">
+          <div style="width:176px;height:176px;margin:0 auto 12px;border-radius:16px;background:repeating-conic-gradient(#1A1D24 0% 25%, #fff 0% 50%) 50% / 18px 18px;border:8px solid #fff;box-shadow:0 6px 20px rgba(0,0,0,0.1);display:flex;align-items:center;justify-content:center">
+            <span style="background:#fff;padding:6px 10px;border-radius:8px;font-size:12px;font-weight:700;color:var(--wechat)">微信扫码</span>
+          </div>
+          <div style="font-size:13px;font-weight:700">微信号：${wx}</div>
+          <p style="font-size:11px;color:var(--text-tertiary);margin-top:4px">请长按保存或微信扫一扫添加</p>
+        </div>
+      `);
+    }
+
+    function openDealBuySheet() {
+      const p = state.selectedDeal;
+      const m = state.selectedDealMerchant;
+      openSheet(`
+        <div class="sheet-head">
+          <h3 style="font-size:16px">确认购买团购套餐</h3>
+          <button class="sheet-close" onclick="closeSheet()">×</button>
+        </div>
+        <div style="background:var(--bg-canvas);padding:12px;border-radius:12px;margin-bottom:12px">
+          <div style="font-size:14px;font-weight:700">${p.title}</div>
+          <div style="font-size:11px;color:var(--text-tertiary);margin-top:4px">${m.name} · ${p.mode}</div>
+          <div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:10px">
+            <span style="font-size:12px;color:var(--text-secondary)">应付金额（USD）</span>
+            <span class="price" style="font-size:20px">${fmtUSD2(p.price)}</span>
+          </div>
+        </div>
+        <div style="font-size:11px;color:var(--text-secondary);background:var(--info-soft);color:var(--info);padding:8px 10px;border-radius:10px;margin-bottom:14px;line-height:1.5">
+          支付说明：线上通过微信支付由平台统一收款。若微信实际扣款币种与美元不同，将在确认支付前明确列出应付币种及金额。
+        </div>
+        <button class="btn-primary" style="width:100%;padding:12px" onclick="closeSheet();showToast('已生成待核销团购券（演示）');openVoucherSheet()">
+          微信支付 ${fmtUSD2(p.price)}
+        </button>
+      `);
+    }
+
+    function openVoucherSheet() {
+      openSheet(`
+        <div class="sheet-head">
+          <h3 style="font-size:16px">我的到店团购核销码</h3>
+          <button class="sheet-close" onclick="closeSheet()">×</button>
+        </div>
+        <div style="text-align:center;padding:8px 0">
+          <span class="tag tag-green" style="margin-bottom:8px">待核销 · 核销后不可重复使用</span>
+          <div style="font-size:14px;font-weight:700;margin:6px 0">${state.selectedDeal.title}</div>
+          <div style="font-size:22px;font-weight:800;letter-spacing:3px;color:var(--brand-primary);background:var(--brand-primary-soft);padding:12px;border-radius:12px;margin:10px 0">
+            8492 3106 7721
+          </div>
+          <p style="font-size:11px;color:var(--text-tertiary)">适用门店：${state.selectedDealMerchant.name}<br/>${state.selectedDeal.validity}</p>
+        </div>
+      `);
+    }
+
+    function openCartDrawer() {
+      const { items, subtotal } = getCartSummary();
+      if (!items.length) return;
+      openSheet(`
+        <div class="sheet-head">
+          <h3 style="font-size:15px">已选餐品（${state.selectedStore.name}）</h3>
+          <button class="mini-btn" onclick="state.cart={};closeSheet();render()">清空</button>
+        </div>
+        ${items.map(it => `
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border-subtle)">
+            <div>
+              <div style="font-size:13px;font-weight:700">${it.name}</div>
+              <div class="price" style="font-size:13px">${fmtUSD2(it.price * it.qty)}</div>
+            </div>
+            <div class="stepper">
+              <button class="step-btn" onclick="updateCart('${it.id}',-1);openCartDrawer()">-</button>
+              <span style="font-size:13px;font-weight:700;min-width:16px;text-align:center">${it.qty}</span>
+              <button class="step-btn plus" onclick="updateCart('${it.id}',1);openCartDrawer()">+</button>
+            </div>
+          </div>
+        `).join('')}
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px">
+          <div style="font-size:12px;color:var(--text-secondary)">小计 <strong class="price" style="font-size:16px">${fmtUSD2(subtotal)}</strong></div>
+          <button class="btn-primary" onclick="closeSheet();navigate('checkout')">去结算</button>
+        </div>
+      `);
+    }
+
+    // ===================== RENDERERS =====================
+    function renderHeader() {
+      const header = document.getElementById('mpHeader');
+      const navBar = document.getElementById('mpNavBar');
+      const tabBar = document.getElementById('tabBar');
+      const fabCs = document.getElementById('fabCs');
+
+      const isRootTab = ['home', 'deals', 'delivery', 'services', 'mine'].includes(state.screen);
+      tabBar.classList.toggle('hidden', !isRootTab);
+      fabCs.style.display = state.screen === 'home' ? 'flex' : 'none';
+
+      document.querySelectorAll('.tab-item').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === state.screen);
+      });
+
+      const orangeHeaders = ['home', 'mine'];
+      header.classList.toggle('orange', orangeHeaders.includes(state.screen));
+
+      const titles = {
+        home: '',
+        deals: '到店团购',
+        'deal-detail': '套餐详情',
+        delivery: '华人外卖',
+        'store-detail': state.selectedStore.name,
+        checkout: '确认订单',
+        services: '本地服务',
+        'listing-list': LISTING_CATEGORIES[state.selectedCategory].name,
+        'listing-detail': '商品详情',
+        mine: '我的'
+      };
+
+      const leftHtml = state.screen === 'home'
+        ? `<div class="nav-left">
+             <span class="region-pill">📍 索马里南部</span>
+             <span class="region-sub">华人生活</span>
+           </div>`
+        : `<div class="nav-left">
+             ${!isRootTab ? `<button class="back-btn" onclick="goBack()">‹</button>` : ''}
+             <span class="nav-title">${titles[state.screen]}</span>
+           </div>`;
+
+      navBar.innerHTML = `
+        ${leftHtml}
+        <div class="wx-capsule"><span>•••</span><span class="sep"></span><span>◎</span></div>
+      `;
+    }
+
+    function renderHome() {
+      const b = BANNERS[state.bannerIdx];
+      const kkItems = [
+        { icon: '🚙', label: '二手车买卖', bg: '#FFF3EB', fn: "openListingCategory('used-cars')" },
+        { icon: '🔄', label: '二手易货', bg: '#FEF7E6', fn: "openListingCategory('barter')" },
+        { icon: '💼', label: '招工找工', bg: '#EFF6FF', fn: "openListingCategory('jobs')" },
+        { icon: '🏠', label: '华人租房', bg: '#ECFDF3', fn: "openListingCategory('housing')" },
+        { icon: '🍛', label: '美食外卖', bg: '#FFF1F2', fn: "goTab('delivery')" },
+        { icon: '🎟️', label: '到店团购', bg: '#FFF7ED', fn: "goTab('deals')" },
+        { icon: '🛒', label: '华人超市', bg: '#FEFCE8', fn: "openStoreDetail('st-2')" },
+        { icon: '🧭', label: '全部服务', bg: '#F3F4F6', fn: "goTab('services')" }
+      ];
+
+      return `
+        <div class="search-wrap orange-bg">
+          <div class="search-box" onclick="goTab('services')">
+            <span>🔍</span>
+            <span>搜索外卖菜品、团购、二手车、租房…</span>
+          </div>
+        </div>
+
+        <div class="banner-carousel">
+          <div class="banner-slide" style="background:${b.bg}" onclick="BANNERS[${state.bannerIdx}].action()">
+            <div>
+              <span class="tag" style="background:rgba(255,255,255,0.22);color:#fff">${b.tag}</span>
+              <h2 style="font-size:18px;margin-top:8px;line-height:1.3">${b.title}</h2>
+              <p style="font-size:11px;opacity:0.9;margin-top:4px">${b.sub}</p>
+            </div>
+            <div style="font-size:11px;font-weight:700;opacity:0.95">立即查看 ›</div>
+          </div>
+          <div class="banner-dots">
+            ${BANNERS.map((_, i) => `<span class="${i === state.bannerIdx ? 'active' : ''}" onclick="event.stopPropagation();state.bannerIdx=${i};render()"></span>`).join('')}
+          </div>
+        </div>
+
+        <div class="card kingkong-grid">
+          ${kkItems.map(k => `
+            <button class="kk-item" onclick="${k.fn}">
+              <div class="kk-icon" style="background:${k.bg}">${k.icon}</div>
+              <span class="kk-label">${k.label}</span>
+            </button>
+          `).join('')}
+        </div>
+
+        <div class="section">
+          <div class="dual-cards">
+            <div class="dual-card deals-bg" onclick="goTab('deals')">
+              <div>
+                <h3>到店团购</h3>
+                <p>双人餐低至 $24 · 到店核销</p>
+              </div>
+              <span class="go">去抢购 ›</span>
+              <span class="emoji-bg">🍲</span>
+            </div>
+            <div class="dual-card delivery-bg" onclick="goTab('delivery')">
+              <div>
+                <h3>华人外卖</h3>
+                <p>热菜直达 · 支持美元支付</p>
+              </div>
+              <span class="go">去点单 ›</span>
+              <span class="emoji-bg">🛵</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="section">
+          <div class="section-head">
+            <div class="section-title">🔥 精选推荐</div>
+            <button class="section-more" onclick="goTab('services')">查看更多 ›</button>
+          </div>
+          <div class="feed-grid">
+            <div class="card feed-card" onclick="openDealDetail('dm-1','pkg-1')">
+              <div class="vis-box" style="background:linear-gradient(135deg,#DC2626,#F97316)">
+                <span class="vis-badge">团购特惠</span>🍲
+              </div>
+              <div class="body">
+                <div class="title">蜀香阁 · 川味招牌双人套餐</div>
+                <div><span class="tag tag-orange">到店核销</span></div>
+                <div class="meta">
+                  <div><span class="price">$24</span><span class="price-orig">$34</span></div>
+                  <span>已售186</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="card feed-card" onclick="openListingDetail('car-1')">
+              <div class="vis-box" style="background:linear-gradient(135deg,#334155,#64748B)">
+                <span class="vis-badge">展示 · 联系看车</span>🚙
+              </div>
+              <div class="body">
+                <div class="title">2019款 丰田陆巡 LC200 4.0L</div>
+                <div><span class="tag tag-gray">6.8万公里</span></div>
+                <div class="meta">
+                  <span class="price">$32,500</span>
+                  <span>机场路片区</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="card feed-card" onclick="openStoreDetail('st-1')">
+              <div class="vis-box" style="background:linear-gradient(135deg,#EA580C,#FB923C)">
+                <span class="vis-badge">外卖热销</span>🍛
+              </div>
+              <div class="body">
+                <div class="title">湘味小厨 · 辣椒炒肉配米饭</div>
+                <div><span class="tag tag-amber">商家自配送</span></div>
+                <div class="meta">
+                  <span class="price">$11.50</span>
+                  <span>32分钟达</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="card feed-card" onclick="openListingDetail('house-1')">
+              <div class="vis-box" style="background:linear-gradient(135deg,#15803D,#22C55E)">
+                <span class="vis-badge">展示 · 华人租房</span>🏠
+              </div>
+              <div class="body">
+                <div class="title">机场路安保大院 · 精装两室一厅</div>
+                <div><span class="tag tag-green">24h双电源</span></div>
+                <div class="meta">
+                  <div><span class="price">$850</span><span style="font-size:10px">/月</span></div>
+                  <span>随时入住</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderDeals() {
+      const filters = ['全部', '中餐桌餐', '烧烤夜宵', '单人简餐'];
+      return `
+        <div class="search-wrap">
+          <div class="search-box"><span>🔍</span><input placeholder="搜索团购门店或套餐…" readonly onclick="showToast('演示原型：支持按店名/套餐搜索')" /></div>
+        </div>
+        <div class="pill-row">
+          ${filters.map(f => `<button class="pill ${state.dealFilter === f ? 'active' : ''}" onclick="state.dealFilter='${f}';render()">${f}</button>`).join('')}
+        </div>
+        <div class="section" style="padding-bottom:20px">
+          ${DEALS_MERCHANTS.map(m => `
+            <div class="card deal-merchant-card">
+              <div class="dm-header">
+                <div class="vis-box dm-thumb" style="background:${m.grad}">${m.emoji}</div>
+                <div class="dm-info">
+                  <div class="dm-name">${m.name}</div>
+                  <div class="dm-loc">📍 ${m.area} · ${m.hours}</div>
+                  <div class="dm-actions">
+                    <button class="mini-btn" onclick="showToast('拨打门店：${m.phone}')">📞 电话</button>
+                    <button class="mini-btn" onclick="showToast('已复制门店微信：${m.wechat}')">💬 微信</button>
+                  </div>
+                </div>
+              </div>
+              ${m.packages.map(p => `
+                <div class="deal-pkg-row" onclick="openDealDetail('${m.id}','${p.id}')">
+                  <div style="flex:1;min-width:0">
+                    <div style="font-size:13px;font-weight:700">${p.title}</div>
+                    <div style="display:flex;gap:6px;margin-top:4px;align-items:center">
+                      <span class="tag tag-orange">${p.mode}</span>
+                      <span style="font-size:11px;color:var(--text-tertiary)">已售 ${p.sold}</span>
+                    </div>
+                  </div>
+                  <div style="text-align:right;flex-shrink:0">
+                    <div><span class="price" style="font-size:16px">${fmtUSD2(p.price)}</span><span class="price-orig">${fmtUSD(p.orig)}</span></div>
+                    <button class="btn-primary" style="padding:5px 12px;font-size:11px;margin-top:5px">抢购</button>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function renderDealDetail() {
+      const p = state.selectedDeal;
+      const m = state.selectedDealMerchant;
+      return `
+        <div class="vis-box" style="height:200px;background:${m.grad};font-size:64px">
+          <span class="vis-badge">${p.mode}</span>
+          ${m.emoji}
+        </div>
+        <div class="section" style="padding-bottom:24px">
+          <div class="card" style="padding:14px;margin-bottom:10px">
+            <div style="display:flex;align-items:baseline;justify-content:space-between">
+              <div>
+                <span class="price" style="font-size:24px">${fmtUSD2(p.price)}</span>
+                <span class="price-orig" style="font-size:13px">${fmtUSD2(p.orig)}</span>
+              </div>
+              <span style="font-size:12px;color:var(--text-tertiary)">已售 ${p.sold} 份</span>
+            </div>
+            <h2 style="font-size:17px;margin-top:8px;line-height:1.35">${p.title}</h2>
+            <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">
+              <span class="tag tag-green">随时退 · 过期自动退</span>
+              <span class="tag tag-amber">统一美元标价</span>
+            </div>
+          </div>
+
+          <div class="card" style="padding:14px;margin-bottom:10px">
+            <div style="font-size:13px;font-weight:700;margin-bottom:6px">适用门店</div>
+            <div style="font-size:14px;font-weight:700">${m.name}</div>
+            <div style="font-size:12px;color:var(--text-secondary);margin-top:4px">📍 ${m.area}</div>
+            <div style="font-size:12px;color:var(--text-tertiary);margin-top:2px">营业时间：${m.hours}</div>
+            <div style="display:flex;gap:8px;margin-top:10px">
+              <button class="btn-outline" onclick="showToast('拨打门店：${m.phone}')">📞 致电门店</button>
+              <button class="btn-outline" onclick="showToast('已复制微信：${m.wechat}')">💬 复制微信</button>
+            </div>
+          </div>
+
+          <div class="card" style="padding:14px;margin-bottom:10px">
+            <div style="font-size:14px;font-weight:700;margin-bottom:8px">套餐内容</div>
+            <ul style="list-style:none;display:flex;flex-direction:column;gap:7px;font-size:13px;color:var(--text-secondary)">
+              ${p.items.map(it => `<li style="display:flex;justify-content:space-between"><span>• ${it}</span></li>`).join('')}
+            </ul>
+          </div>
+
+          <div class="card" style="padding:14px">
+            <div style="font-size:14px;font-weight:700;margin-bottom:8px">使用与退款须知</div>
+            <div style="font-size:12px;color:var(--text-secondary);line-height:1.65">
+              <div><strong>有效期：</strong>${p.validity}</div>
+              <div><strong>核销与退款：</strong>${p.refund}</div>
+              <div><strong>使用限制：</strong>${p.note}</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="detail-bottom">
+          <div style="display:flex;gap:14px">
+            <button style="border:none;background:none;font-size:11px;color:var(--text-secondary);cursor:pointer" onclick="openPlatformCS()">💬<br/>客服</button>
+            <button style="border:none;background:none;font-size:11px;color:var(--text-secondary);cursor:pointer" onclick="showToast('已生成小程序转发卡片')">📤<br/>分享</button>
+          </div>
+          <button class="btn-primary" style="flex:1;padding:11px" onclick="openDealBuySheet()">立即购买 ${fmtUSD2(p.price)}</button>
+        </div>
+      `;
+    }
+
+    function renderDelivery() {
+      const channels = [
+        { ico: '🍛', name: '中餐热菜' }, { ico: '🍢', name: '烧烤夜宵' },
+        { ico: '🧋', name: '奶茶饮品' }, { ico: '🛒', name: '华人超市' }, { ico: '🥩', name: '冻品生鲜' }
+      ];
+      const sorts = ['综合排序', '销量优先', '配送最快', '起送价低'];
+      return `
+        <div class="search-wrap">
+          <div class="search-box"><span>🔍</span><input placeholder="搜索中餐、奶茶、超市商品…" readonly onclick="showToast('演示原型：支持跨店菜品搜索')" /></div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:6px;padding:10px 14px;background:#fff">
+          ${channels.map(c => `
+            <div style="text-align:center;cursor:pointer" onclick="showToast('已筛选：${c.name}')">
+              <div style="width:42px;height:42px;margin:0 auto 4px;border-radius:14px;background:var(--brand-primary-soft);display:flex;align-items:center;justify-content:center;font-size:20px">${c.ico}</div>
+              <div style="font-size:11px;font-weight:600;color:var(--text-primary)">${c.name}</div>
+            </div>
+          `).join('')}
+        </div>
+        <div class="pill-row">
+          ${sorts.map(s => `<button class="pill ${state.deliverySort === s ? 'active' : ''}" onclick="state.deliverySort='${s}';render()">${s}</button>`).join('')}
+        </div>
+        <div class="section" style="padding-bottom:20px">
+          <div style="font-size:11px;color:var(--text-secondary);background:var(--brand-amber-soft);padding:8px 10px;border-radius:10px;margin-bottom:10px">
+            🛵 配送说明：平台统一制定配送规则与收费标准，由入驻商家自行配送。
+          </div>
+          ${STORES.map(s => `
+            <div class="card store-card" onclick="openStoreDetail('${s.id}')">
+              <div class="vis-box store-thumb" style="background:${s.grad}">${s.emoji}</div>
+              <div class="store-body">
+                <div>
+                  <div class="store-name">
+                    <span>${s.name}</span>
+                    <span style="font-size:11px;color:var(--text-tertiary);font-weight:500">${s.time}</span>
+                  </div>
+                  <div class="store-stats">
+                    <span class="star">★ ${s.rating}</span>
+                    <span>月售 ${s.sold}</span>
+                  </div>
+                  <div class="store-delivery-meta">
+                    <span>起送 ${fmtUSD(s.minOrder)} · 配送费 ${fmtUSD2(s.deliveryFee)}</span>
+                  </div>
+                </div>
+                <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:6px">
+                  ${s.tags.map(t => `<span class="tag ${t.includes('美元') ? 'tag-green' : 'tag-orange'}">${t}</span>`).join('')}
+                </div>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function renderStoreDetail() {
+      const s = state.selectedStore;
+      const { count, subtotal } = getCartSummary();
+      const dishes = s.dishes.filter(d => d.cat === state.activeMenuCat);
+      const canCheckout = count > 0 && subtotal >= s.minOrder;
+      const diff = Math.max(0, s.minOrder - subtotal);
+
+      return `
+        <div class="store-hero">
+          <div style="display:flex;gap:12px;align-items:center">
+            <div class="vis-box" style="width:52px;height:52px;border-radius:12px;background:${s.grad};font-size:26px">${s.emoji}</div>
+            <div style="flex:1">
+              <div style="font-size:16px;font-weight:700">${s.name}</div>
+              <div style="font-size:11px;opacity:0.86;margin-top:3px">★ ${s.rating} · 约 ${s.time}送达 · 配送费 ${fmtUSD2(s.deliveryFee)}</div>
+            </div>
+          </div>
+          <div style="font-size:11px;opacity:0.85;background:rgba(255,255,255,0.12);padding:6px 10px;border-radius:8px;margin-top:10px">
+            📢 ${s.notice}
+          </div>
+        </div>
+
+        <div class="menu-layout">
+          <div class="menu-cats">
+            ${s.categories.map(cat => `
+              <button class="menu-cat-btn ${state.activeMenuCat === cat ? 'active' : ''}" onclick="state.activeMenuCat='${cat}';render()">${cat}</button>
+            `).join('')}
+          </div>
+          <div class="menu-items">
+            <div style="font-size:13px;font-weight:700;margin-bottom:10px">${state.activeMenuCat}</div>
+            ${dishes.map(d => {
+              const qty = state.cart[d.id] || 0;
+              return `
+                <div class="dish-row">
+                  <div class="vis-box dish-thumb" style="background:linear-gradient(135deg,#FFF3EB,#FFD8BE);color:#1A1D24">${d.emoji}</div>
+                  <div class="dish-info">
+                    <div>
+                      <div style="font-size:14px;font-weight:700">${d.name}</div>
+                      <div style="font-size:11px;color:var(--text-tertiary);margin-top:2px">${d.desc}</div>
+                      <div style="font-size:10px;color:var(--text-tertiary);margin-top:2px">月售 ${d.sold}</div>
+                    </div>
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px">
+                      <span class="price" style="font-size:15px">${fmtUSD2(d.price)}</span>
+                      <div class="stepper">
+                        ${qty > 0 ? `<button class="step-btn" onclick="updateCart('${d.id}',-1)">-</button><span style="font-size:13px;font-weight:700">${qty}</span>` : ''}
+                        <button class="step-btn plus" onclick="updateCart('${d.id}',1)">+</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+
+        <div class="cart-bar">
+          <div class="cart-left" onclick="openCartDrawer()">
+            <div class="cart-icon-wrap">
+              🛍️
+              ${count > 0 ? `<span class="cart-badge">${count}</span>` : ''}
+            </div>
+            <div>
+              <div style="font-size:16px;font-weight:800">${count > 0 ? fmtUSD2(subtotal) : '未选购商品'}</div>
+              <div style="font-size:10px;opacity:0.75">另需配送费 ${fmtUSD2(s.deliveryFee)}（商家自配送）</div>
+            </div>
+          </div>
+          <button class="cart-cta" ${canCheckout ? '' : 'disabled'} onclick="navigate('checkout')">
+            ${count === 0 ? `${fmtUSD(s.minOrder)}起送` : (diff > 0 ? `差${fmtUSD2(diff)}起送` : '去结算')}
+          </button>
+        </div>
+      `;
+    }
+
+    function renderCheckout() {
+      const s = state.selectedStore;
+      let { items, subtotal } = getCartSummary();
+      if (!items.length) {
+        // Fallback preview items if jumped directly from inspector
+        items = [{ ...s.dishes[0], qty: 1 }, { ...s.dishes[5] || s.dishes[1], qty: 1 }];
+        subtotal = items.reduce((acc, it) => acc + it.price * it.qty, 0);
+      }
+      const total = subtotal + s.deliveryFee;
+      if (state.simLowBalance && state.payMethod === 'offline') {
+        state.payMethod = 'wechat';
+      }
+
+      return `
+        <div class="section" style="padding-bottom:24px">
+          <div class="card" style="padding:14px;margin-bottom:10px">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <div>
+                <span class="tag tag-orange">索马里南部配送</span>
+                <div style="font-size:15px;font-weight:700;margin-top:6px">机场路中资商贸营地 3号楼 204</div>
+                <div style="font-size:12px;color:var(--text-secondary);margin-top:3px">林先生 · +252 61 555 8890</div>
+              </div>
+              <span style="color:var(--text-tertiary)">›</span>
+            </div>
+            <div style="font-size:11px;color:var(--text-tertiary);margin-top:10px;padding-top:8px;border-top:1px dashed var(--border-subtle)">
+              配送方式：商家自行配送（预计 ${s.time} 送达）
+            </div>
+          </div>
+
+          <div class="card" style="padding:14px;margin-bottom:10px">
+            <div style="font-size:14px;font-weight:700;padding-bottom:10px;border-bottom:1px solid var(--border-subtle)">${s.name}</div>
+            ${items.map(it => `
+              <div style="display:flex;justify-content:space-between;padding:9px 0;font-size:13px">
+                <span>${it.name} <span style="color:var(--text-tertiary)">×${it.qty}</span></span>
+                <span style="font-weight:600">${fmtUSD2(it.price * it.qty)}</span>
+              </div>
+            `).join('')}
+            <div style="border-top:1px dashed var(--border-subtle);padding-top:10px;margin-top:4px;font-size:12px;display:flex;flex-direction:column;gap:6px">
+              <div style="display:flex;justify-content:space-between;color:var(--text-secondary)"><span>商品小计</span><span>${fmtUSD2(subtotal)}</span></div>
+              <div style="display:flex;justify-content:space-between;color:var(--text-secondary)"><span>配送费（平台统一规则计费）</span><span>${fmtUSD2(s.deliveryFee)}</span></div>
+              <div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:4px">
+                <span style="font-size:13px;font-weight:700">应付总额（USD）</span>
+                <span class="price" style="font-size:20px">${fmtUSD2(total)}</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="card" style="padding:14px">
+            <div style="font-size:14px;font-weight:700;margin-bottom:4px">选择支付方式</div>
+            <div class="pay-option ${state.payMethod === 'wechat' ? 'selected' : ''}" onclick="state.payMethod='wechat';render()">
+              <div class="radio-dot"></div>
+              <div style="flex:1">
+                <div style="font-size:13px;font-weight:700">💚 微信支付（线上）<span class="tag tag-green" style="margin-left:6px">推荐</span></div>
+                <div style="font-size:11px;color:var(--text-secondary);margin-top:3px;line-height:1.45">
+                  平台统一收款。若微信实际扣款币种与美元不同，将在拉起支付前明确展示应付币种及金额。
+                </div>
+              </div>
+            </div>
+
+            <div class="pay-option ${state.payMethod === 'offline' ? 'selected' : ''} ${state.simLowBalance ? 'disabled' : ''}"
+                 onclick="${state.simLowBalance ? "showToast('该商家预充值余额不足，暂不支持线下支付，请改用微信支付')" : "state.payMethod='offline';render()"}">
+              <div class="radio-dot"></div>
+              <div style="flex:1">
+                <div style="font-size:13px;font-weight:700">💵 线下美元支付（USD 现金）</div>
+                ${state.simLowBalance
+                  ? `<div style="font-size:11px;color:var(--danger);margin-top:3px;font-weight:600">当前不可用：该商家预充值余额不足，已暂停接收线下支付订单，请改用微信线上支付。</div>`
+                  : `<div style="font-size:11px;color:var(--text-secondary);margin-top:3px;line-height:1.45">仅支持美元（USD），货到由商家直接收款。</div>`
+                }
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="detail-bottom">
+          <div>
+            <div style="font-size:11px;color:var(--text-tertiary)">合计应付</div>
+            <div class="price" style="font-size:20px">${fmtUSD2(total)}</div>
+          </div>
+          <button class="btn-primary" style="padding:11px 26px" onclick="submitDeliveryOrder(${total})">提交订单</button>
+        </div>
+      `;
+    }
+
+    function submitDeliveryOrder(total) {
+      state.cart = {};
+      openSheet(`
+        <div style="text-align:center;padding:12px 6px">
+          <div style="font-size:44px;margin-bottom:8px">✅</div>
+          <h3 style="font-size:17px">订单已提交（${fmtUSD2(total)}）</h3>
+          <p style="font-size:12px;color:var(--text-secondary);margin:8px 0 16px;line-height:1.6">
+            支付方式：${state.payMethod === 'wechat' ? '微信线上支付（平台统一收款）' : '线下美元现金（货到由商家直接收款）'}<br/>
+            配送完成后，将由<strong>配送者或商家手动确认完成订单</strong>。
+          </p>
+          <button class="btn-primary" style="width:100%" onclick="closeSheet();goTab('mine')">查看我的订单</button>
+        </div>
+      `);
+    }
+
+    function renderServices() {
+      const areas = ['全部区域', '机场路片区', '摩加迪沙核心区', '港口周边'];
+      return `
+        <div class="search-wrap">
+          <div class="search-box"><span>🔍</span><input placeholder="搜索二手车、易货物品、岗位、租房…" readonly onclick="openListingCategory('used-cars')" /></div>
+        </div>
+        <div class="pill-row">
+          ${areas.map(a => `<button class="pill ${state.selectedArea === a ? 'active' : ''}" onclick="state.selectedArea='${a}';render()">📍 ${a}</button>`).join('')}
+        </div>
+        <div class="section" style="padding-bottom:24px">
+          <div style="font-size:11px;color:var(--text-secondary);background:#fff;border:1px solid var(--border-subtle);padding:9px 12px;border-radius:12px;margin-bottom:12px;line-height:1.5">
+            ℹ️ 所有展示型商品均经平台审核后上架，仅展示商品信息与商家联系方式，不提供在线下单或定金支付。
+          </div>
+
+          <div class="card service-group-card">
+            <div style="font-size:14px;font-weight:700">二手交易</div>
+            <div class="sg-grid">
+              <div class="sg-tile" onclick="openListingCategory('used-cars')">
+                <span class="ico">🚙</span>
+                <div><div class="name">二手车买卖</div><div class="sub">审核上架 · 联系看车</div></div>
+              </div>
+              <div class="sg-tile" onclick="openListingCategory('barter')">
+                <span class="ico">🔄</span>
+                <div><div class="name">二手易货</div><div class="sub">以物易物 · 联系交换</div></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card service-group-card">
+            <div style="font-size:14px;font-weight:700">工作与住房</div>
+            <div class="sg-grid">
+              <div class="sg-tile" onclick="openListingCategory('jobs')">
+                <span class="ico">💼</span>
+                <div><div class="name">招工找工</div><div class="sub">驻地招聘 · 联系洽谈</div></div>
+              </div>
+              <div class="sg-tile" onclick="openListingCategory('housing')">
+                <span class="ico">🏠</span>
+                <div><div class="name">华人租房</div><div class="sub">安保房源 · 联系看房</div></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card service-group-card">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <span style="font-size:14px;font-weight:700">更多本地服务（按运营资源扩展）</span>
+              <span class="tag tag-gray">后台可配</span>
+            </div>
+            <div class="sg-grid">
+              <div class="sg-tile disabled"><span class="ico">🏨</span><div><div class="name">酒店住宿</div><div class="sub">筹备中</div></div></div>
+              <div class="sg-tile disabled"><span class="ico">✈️</span><div><div class="name">机票与接送机</div><div class="sub">筹备中</div></div></div>
+              <div class="sg-tile disabled"><span class="ico">🗣️</span><div><div class="name">翻译与法律</div><div class="sub">筹备中</div></div></div>
+              <div class="sg-tile disabled"><span class="ico">🛡️</span><div><div class="name">安保与代办</div><div class="sub">筹备中</div></div></div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderListingList() {
+      const cat = LISTING_CATEGORIES[state.selectedCategory];
+      const filtered = state.simEmptyList ? [] : LISTINGS.filter(l =>
+        l.cat === state.selectedCategory && (state.selectedArea === '全部区域' || l.area === state.selectedArea)
+      );
+
+      return `
+        <div class="pill-row">
+          ${Object.values(LISTING_CATEGORIES).map(c => `
+            <button class="pill ${state.selectedCategory === c.key ? 'active' : ''}" onclick="state.selectedCategory='${c.key}';render()">
+              ${c.icon} ${c.name}
+            </button>
+          `).join('')}
+        </div>
+
+        <div class="section" style="padding-bottom:24px">
+          ${filtered.length === 0 ? `
+            <div class="card empty-state">
+              <div class="ico">📭</div>
+              <h4>当前分类暂无上架信息</h4>
+              <p>索马里南部 · ${cat.name}（${state.selectedArea}）暂时没有符合条件的审核通过内容。</p>
+              <div style="display:flex;gap:10px;justify-content:center">
+                <button class="btn-outline" onclick="state.selectedArea='全部区域';state.simEmptyList=false;document.getElementById('toggleEmptyList').classList.remove('on');render()">查看全部</button>
+                <button class="btn-primary" onclick="goTab('services')">切换其他分类</button>
+              </div>
+            </div>
+          ` : filtered.map(item => `
+            <div class="card listing-card" onclick="openListingDetail('${item.id}')">
+              <div class="vis-box listing-thumb" style="background:${item.grad}">${item.emoji}</div>
+              <div class="listing-body">
+                <div>
+                  <div class="listing-title">${item.title}</div>
+                  <div class="listing-attrs">
+                    ${item.summaryTags.map(t => `<span class="tag tag-gray">${t}</span>`).join('')}
+                  </div>
+                </div>
+                <div class="listing-foot">
+                  <div>${renderListingPrice(item)}</div>
+                  <span style="font-size:11px;color:var(--text-tertiary)">📍 ${item.area}</span>
+                </div>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function renderListingDetail() {
+      const item = state.selectedListing;
+      const cat = LISTING_CATEGORIES[item.cat];
+      const enabledCount = Object.values(item.contacts).filter(Boolean).length;
+
+      return `
+        <div class="vis-box" style="height:210px;background:${item.grad};font-size:68px">
+          <span class="vis-badge">✓ 平台审核已上架 · ${cat.name}</span>
+          ${item.emoji}
+        </div>
+
+        <div class="section" style="padding-bottom:24px">
+          <div class="card" style="padding:14px;margin-bottom:10px">
+            <div style="display:flex;justify-content:space-between;align-items:baseline">
+              <div>${renderListingPrice(item)}</div>
+              <span class="tag tag-orange">仅展示 · 不支持在线交易</span>
+            </div>
+            <h2 style="font-size:16px;margin-top:8px;line-height:1.4">${item.title}</h2>
+            <div class="detail-spec-grid">
+              ${item.specs.map(([k, v]) => `
+                <div class="spec-cell">
+                  <div class="k">${k}</div>
+                  <div class="v">${v}</div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="card" style="padding:14px;margin-bottom:10px">
+            <div style="font-size:14px;font-weight:700;margin-bottom:6px">详细说明</div>
+            <p style="font-size:13px;color:var(--text-secondary);line-height:1.65">${item.desc}</p>
+          </div>
+
+          <div class="card" style="padding:14px">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <div>
+                <div style="font-size:14px;font-weight:700">${item.merchant}</div>
+                <div style="font-size:11px;color:var(--text-tertiary);margin-top:2px">已启用 ${enabledCount} 种联系方式 · 修改信息需平台复审</div>
+              </div>
+              <span class="tag tag-green">已认证商家</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="detail-bottom">
+          <div style="display:flex;gap:12px">
+            ${item.contacts.phone ? `<button style="border:none;background:none;font-size:11px;color:var(--text-secondary);cursor:pointer" onclick="showToast('调起拨号：${item.contacts.phone}')">📞<br/>电话</button>` : ''}
+            ${item.contacts.wechat ? `<button style="border:none;background:none;font-size:11px;color:var(--text-secondary);cursor:pointer" onclick="showToast('已复制微信号：${item.contacts.wechat}')">💬<br/>微信</button>` : ''}
+            ${item.contacts.whatsapp ? `<button style="border:none;background:none;font-size:11px;color:var(--text-secondary);cursor:pointer" onclick="showToast('已复制 WhatsApp：${item.contacts.whatsapp}')">🟢<br/>WA</button>` : ''}
+          </div>
+          <button class="btn-primary" style="flex:1;padding:11px" onclick="openContactSheet(state.selectedListing)">
+            ${cat.cta}（查看全部联系方式）
+          </button>
+        </div>
+      `;
+    }
+
+    function renderMine() {
+      return `
+        <div class="mine-hero">
+          <div class="avatar">🧑</div>
+          <div>
+            <div style="font-size:17px;font-weight:700">林先生</div>
+            <div style="font-size:11px;opacity:0.9;margin-top:3px">索马里南部 · 微信已授权登录</div>
+          </div>
+        </div>
+
+        <div class="section" style="margin-top:-24px;padding-bottom:24px">
+          <div class="card" style="padding:14px;margin-bottom:10px;display:grid;grid-template-columns:1fr 1fr;text-align:center">
+            <div style="border-right:1px solid var(--border-subtle);cursor:pointer" onclick="openVoucherSheet()">
+              <div style="font-size:18px;font-weight:800;color:var(--brand-primary)">1</div>
+              <div style="font-size:11px;color:var(--text-secondary);margin-top:2px">待核销团购券</div>
+            </div>
+            <div style="cursor:pointer" onclick="showToast('暂无可用优惠券')">
+              <div style="font-size:18px;font-weight:800;color:var(--brand-amber)">2</div>
+              <div style="font-size:11px;color:var(--text-secondary);margin-top:2px">我的优惠券</div>
+            </div>
+          </div>
+
+          <div class="card" style="padding:14px;margin-bottom:10px">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <span style="font-size:14px;font-weight:700">我的订单</span>
+              <span style="font-size:11px;color:var(--text-tertiary)">外卖 & 团购订单 ›</span>
+            </div>
+            <div class="mine-orders-grid">
+              <div class="mo-item" onclick="showToast('查看：待付款订单')"><span class="ico">💳</span><span>待付款</span></div>
+              <div class="mo-item" onclick="openVoucherSheet()"><span class="ico">🎟️</span><span>待核销</span></div>
+              <div class="mo-item" onclick="showToast('查看：配送中订单')"><span class="ico">🛵</span><span>配送中</span></div>
+              <div class="mo-item" onclick="showToast('查看：已完成订单')"><span class="ico">✅</span><span>已完成</span></div>
+              <div class="mo-item" onclick="showToast('查看：退款/售后')"><span class="ico">↩️</span><span>售后</span></div>
+            </div>
+          </div>
+
+          <div class="card" style="overflow:hidden">
+            <div class="menu-list-row" onclick="showToast('管理索马里南部收货地址')">
+              <span>📍 收货地址管理</span><span style="color:var(--text-tertiary)">›</span>
+            </div>
+            <div class="menu-list-row" onclick="openVoucherSheet()">
+              <span>🎟️ 到店团购核销码</span><span style="color:var(--text-tertiary)">›</span>
+            </div>
+            <div class="menu-list-row" onclick="openPlatformCS()">
+              <span>🎧 联系平台中文客服</span><span style="color:var(--text-tertiary)">›</span>
+            </div>
+            <div class="menu-list-row" onclick="showToast('入驻商家请使用独立 Web 商家后台管理商品与订单')">
+              <span>🏪 商家入驻（独立 Web 后台）</span><span style="color:var(--text-tertiary)">›</span>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderInspector() {
+      const nav = document.getElementById('inspectorNav');
+      nav.innerHTML = INSPECTOR_PAGES.map(p => `
+        <button class="nav-btn ${state.screen === p.id ? 'active' : ''}" onclick="navigate('${p.id}')">${p.label}</button>
+      `).join('');
+    }
+
+    function render() {
+      renderHeader();
+      renderInspector();
+      const vp = document.getElementById('viewport');
+      const map = {
+        home: renderHome,
+        deals: renderDeals,
+        'deal-detail': renderDealDetail,
+        delivery: renderDelivery,
+        'store-detail': renderStoreDetail,
+        checkout: renderCheckout,
+        services: renderServices,
+        'listing-list': renderListingList,
+        'listing-detail': renderListingDetail,
+        mine: renderMine
+      };
+      vp.innerHTML = (map[state.screen] || renderHome)();
+    }
+
+    // Inspector switches
+    document.getElementById('toggleLowBalance').addEventListener('click', function () {
+      state.simLowBalance = !state.simLowBalance;
+      this.classList.toggle('on', state.simLowBalance);
+      showToast(state.simLowBalance ? '已开启：模拟商家余额不足' : '已恢复：商家余额正常');
+      render();
+    });
+
+    document.getElementById('toggleEmptyList').addEventListener('click', function () {
+      state.simEmptyList = !state.simEmptyList;
+      this.classList.toggle('on', state.simEmptyList);
+      showToast(state.simEmptyList ? '已开启：模拟空列表状态' : '已恢复：正常列表数据');
+      render();
+    });
+
+    // Auto rotate home banner
+    setInterval(() => {
+      if (state.screen === 'home') {
+        state.bannerIdx = (state.bannerIdx + 1) % BANNERS.length;
+        render();
+      }
+    }, 5000);
+
+    render();
+  </script>
+</body>
+</html>

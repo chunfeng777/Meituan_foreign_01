@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>华人生活圈 · 手机交互预览</title>
+<link rel="stylesheet" href="ui.css">
+<aside><strong>华人生活圈</strong><p>手机交互原型 · V1</p>
+<select aria-label="手机视口" onchange="size(this.value)"><option value="393,852">393 × 852</option><option value="375,812">375 × 812</option><option value="430,932">430 × 932</option><option value="360,740">360 × 740</option></select>
+<p>点击底栏切换页面<br>按 Esc 关闭弹层或返回</p><small>示例数据 · 无真实交易</small></aside>
+<main>
+<div id="status"></div>
+<header></header>
+<article></article>
+<footer></footer>
+<div id="mask" hidden><section id="sheet"></section></div>
+<div id="toast" role="status"></div>
+</main>
+<script src="ui.js"></script>
+</html>

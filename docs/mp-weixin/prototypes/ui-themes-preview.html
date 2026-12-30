@@ -1,0 +1,1218 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>索马里华人生活圈 · 4套现代 UI 视觉方案对比原型</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: #141519;
+    color: #F4F4F1;
+    font-family: "PingFang SC", "HarmonyOS Sans SC", "MiSans", "SF Pro Display", -apple-system, BlinkMacSystemFont, "Segoe UI Variable", "Segoe UI", "Microsoft YaHei UI", sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    min-height: 100vh;
+  }
+
+  /* 顶部评审控制台 */
+  .studio-bar {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(20, 21, 25, 0.88);
+    backdrop-filter: blur(18px);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    padding: 14px 28px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+  }
+  .studio-brand { display: flex; align-items: center; gap: 12px; }
+  .studio-badge {
+    background: linear-gradient(135deg, #FFE44D, #FFBC1F);
+    color: #1A1606;
+    font-size: 11px;
+    font-weight: 800;
+    padding: 4px 10px;
+    border-radius: 999px;
+    letter-spacing: 0.5px;
+  }
+  .studio-title { font-size: 16px; font-weight: 700; letter-spacing: -0.3px; }
+  .studio-sub { font-size: 12px; color: #9A9DA6; margin-left: 8px; }
+
+  .studio-controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .seg {
+    display: inline-flex;
+    background: rgba(255, 255, 255, 0.07);
+    padding: 3px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+  }
+  .seg button {
+    border: 0;
+    background: transparent;
+    color: #B4B7C0;
+    font: inherit;
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 6px 14px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 0.18s ease;
+  }
+  .seg button.active {
+    background: #FFFFFF;
+    color: #141519;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+  }
+
+  /* 主画布区域 */
+  .stage {
+    padding: 26px 24px 60px;
+    max-width: 1760px;
+    margin: 0 auto;
+  }
+  .compare-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(340px, 390px));
+    justify-content: center;
+    gap: 26px;
+  }
+  .compare-grid.single-mode {
+    grid-template-columns: minmax(360px, 393px) minmax(300px, 420px);
+    align-items: start;
+    gap: 40px;
+  }
+  @media (max-width: 1520px) {
+    .compare-grid:not(.single-mode) {
+      grid-template-columns: repeat(2, minmax(340px, 393px));
+    }
+  }
+  @media (max-width: 820px) {
+    .compare-grid, .compare-grid.single-mode {
+      grid-template-columns: minmax(320px, 393px);
+    }
+  }
+
+  /* 方案卡片外壳 */
+  .theme-column {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+  }
+  .theme-meta {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 6px;
+  }
+  .theme-meta-left h2 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .theme-meta-left p {
+    margin: 4px 0 0;
+    font-size: 12px;
+    color: #9A9DA6;
+  }
+  .theme-tag {
+    font-size: 10.5px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.1);
+    color: #E8EAF0;
+  }
+  .zoom-btn {
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: rgba(255, 255, 255, 0.06);
+    color: #FFFFFF;
+    font: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 6px 12px;
+    border-radius: 999px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.16s ease;
+  }
+  .zoom-btn:hover { background: rgba(255, 255, 255, 0.16); }
+
+  /* 手机仿真框架 */
+  .phone {
+    width: 100%;
+    max-width: 393px;
+    height: 820px;
+    border-radius: 42px;
+    overflow: hidden;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 0 0 7px #282A31, 0 28px 70px rgba(0, 0, 0, 0.55);
+    background: var(--bg-paper);
+    color: var(--ink);
+    font-family: var(--font-body);
+  }
+  .phone-scroll {
+    flex: 1;
+    overflow-y: auto;
+    scrollbar-width: none;
+    background: var(--hero-bg);
+    background-repeat: no-repeat;
+    background-color: var(--bg-paper);
+    padding-bottom: 18px;
+  }
+  .phone-scroll::-webkit-scrollbar { display: none; }
+
+  /* 通用布局骨架（100% 保持原界面布局不动！） */
+  .p-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 16px 6px;
+    color: var(--header-ink);
+  }
+  .p-header-left { display: flex; align-items: center; gap: 6px; font-weight: 700; font-size: 15.5px; letter-spacing: -0.2px; }
+  .p-help {
+    display: flex; align-items: center; gap: 4px;
+    font-size: 12.5px; font-weight: 600;
+    padding: 5px 11px; border-radius: 999px;
+    background: var(--help-bg);
+    color: var(--header-ink);
+    backdrop-filter: blur(8px);
+  }
+  .p-hello {
+    position: relative;
+    height: 76px;
+    display: flex;
+    align-items: center;
+    padding: 0 18px;
+    overflow: hidden;
+  }
+  .p-hello small {
+    display: block;
+    font-size: 11px;
+    letter-spacing: 1.4px;
+    font-weight: 600;
+    color: var(--hello-sub);
+    margin-bottom: 4px;
+  }
+  .p-hello h1 {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 800;
+    letter-spacing: -0.7px;
+    color: var(--hello-ink);
+    line-height: 1.15;
+  }
+  .p-camel {
+    position: absolute;
+    right: 16px;
+    bottom: -3px;
+    width: 78px;
+    height: 72px;
+    object-fit: contain;
+    transform: rotate(6deg);
+    filter: drop-shadow(0 6px 10px rgba(0,0,0,0.08));
+  }
+
+  .p-search {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 14px 12px;
+    height: 42px;
+    padding: 0 4px 0 14px;
+    border-radius: 999px;
+    background: var(--search-bg);
+    border: var(--search-border);
+    box-shadow: var(--search-shadow);
+  }
+  .p-search-ph { flex: 1; font-size: 13px; color: var(--muted); }
+  .p-search-btn {
+    background: var(--btn-primary-bg);
+    color: var(--btn-primary-ink);
+    font-size: 13px;
+    font-weight: 700;
+    padding: 7px 17px;
+    border-radius: 999px;
+    box-shadow: var(--btn-primary-shadow);
+  }
+
+  /* 两行五列分类宫格（布局严格 5x2 不动） */
+  .p-grid-card {
+    margin: 0 14px 12px;
+    padding: 15px 6px 10px;
+    background: var(--card-bg);
+    border-radius: var(--radius-card);
+    border: var(--card-border);
+    box-shadow: var(--card-shadow);
+  }
+  .p-grid-5 {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    row-gap: 13px;
+  }
+  .p-tile {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+  }
+  .p-tile-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: var(--icon-radius);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.16s ease;
+  }
+  .p-tile:hover .p-tile-icon { transform: translateY(-2px) scale(1.04); }
+  .p-tile-icon svg { width: 28px; height: 28px; display: block; }
+  .p-tile span {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--tile-ink);
+    letter-spacing: -0.2px;
+    white-space: nowrap;
+  }
+  .p-dots {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 5px;
+    margin-top: 11px;
+  }
+  .p-dot { width: 7px; height: 3.5px; border-radius: 99px; background: var(--dot-off); }
+  .p-dot.on { width: 18px; background: var(--dot-on); }
+
+  /* 双卡推荐（今日团购 + 外卖精选） */
+  .p-duo {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    padding: 0 14px;
+  }
+  .p-feature {
+    background: var(--card-bg);
+    border-radius: var(--radius-card);
+    border: var(--card-border);
+    box-shadow: var(--card-shadow);
+    padding: 10px;
+  }
+  .p-lead {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin-bottom: 8px;
+  }
+  .p-lead b { font-size: 14px; font-weight: 700; color: var(--ink); }
+  .p-lead em {
+    font-style: normal;
+    font-size: 9.5px;
+    font-weight: 700;
+    padding: 1.5px 6px;
+    border-radius: 6px;
+  }
+  .p-lead .b1 { background: var(--badge1-bg); color: var(--badge1-ink); }
+  .p-lead .b2 { background: var(--badge2-bg); color: var(--badge2-ink); }
+  .p-lead i { margin-left: auto; font-style: normal; color: var(--muted); font-size: 15px; }
+  .p-feature img {
+    width: 100%;
+    height: 94px;
+    object-fit: cover;
+    border-radius: 11px;
+    display: block;
+  }
+  .p-caption {
+    font-size: 13.5px;
+    font-weight: 700;
+    margin: 8px 0 4px;
+    color: var(--ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .p-price-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+  }
+  .p-price {
+    font-family: "DIN Alternate", "SF Pro Rounded", "SF Pro Display", -apple-system, sans-serif;
+    font-variant-numeric: tabular-nums;
+    font-size: 16.5px;
+    font-weight: 800;
+    color: var(--price);
+    letter-spacing: -0.4px;
+  }
+  .p-del {
+    font-family: "DIN Alternate", "SF Pro Display", sans-serif;
+    font-size: 11px;
+    color: var(--muted);
+    text-decoration: line-through;
+    margin-left: 4px;
+    font-weight: 400;
+  }
+  .p-meta-sm { font-size: 10.5px; color: var(--muted); }
+
+  /* 筛选条 + 本地服务双列卡片 */
+  .p-filter {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 20px 8px;
+  }
+  .p-filter span {
+    position: relative;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--muted);
+  }
+  .p-filter span.on {
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--ink);
+  }
+  .p-filter span.on::after {
+    content: "";
+    position: absolute;
+    left: 10%; right: 10%; bottom: -4px;
+    height: 4px; border-radius: 99px;
+    background: var(--accent-bar);
+  }
+
+  .p-feed {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    padding: 6px 14px 0;
+  }
+  .p-listing {
+    background: var(--card-bg);
+    border-radius: var(--radius-card);
+    border: var(--card-border);
+    box-shadow: var(--card-shadow);
+    overflow: hidden;
+  }
+  .p-listing img {
+    width: 100%;
+    height: 106px;
+    object-fit: cover;
+    display: block;
+    background: #F4F3EE;
+  }
+  .p-listing-copy { padding: 9px 11px 11px; }
+  .p-listing-copy h3 { margin: 0 0 3px; font-size: 14px; font-weight: 700; color: var(--ink); }
+  .p-listing-copy small { display: block; font-size: 11px; color: var(--muted); margin-bottom: 6px; }
+
+  /* 外卖页内容 */
+  .p-channels {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 6px 16px 10px;
+  }
+  .p-channels span {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--channel-off);
+    position: relative;
+    padding-bottom: 5px;
+  }
+  .p-channels span.on { color: var(--header-ink); }
+  .p-channels span.on::after {
+    content: "";
+    position: absolute;
+    left: 10%; right: 10%; bottom: 0;
+    height: 3.5px; border-radius: 99px;
+    background: var(--header-ink);
+  }
+  .p-pills { display: flex; gap: 8px; padding: 2px 14px 8px; overflow: hidden; }
+  .p-pill {
+    font-size: 12px; font-weight: 600;
+    padding: 6px 13px; border-radius: 999px;
+    background: var(--card-bg); color: var(--muted);
+    white-space: nowrap;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+  }
+  .p-pill.on {
+    background: var(--pill-on-bg);
+    color: var(--pill-on-ink);
+    font-weight: 700;
+  }
+  .p-vendor {
+    margin: 8px 14px 10px;
+    padding: 12px;
+    background: var(--card-bg);
+    border-radius: var(--radius-card);
+    border: var(--card-border);
+    box-shadow: var(--card-shadow);
+  }
+  .p-vendor-head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .p-vendor-head img { width: 58px; height: 58px; border-radius: 12px; object-fit: cover; }
+  .p-vendor-head b { font-size: 15px; display: block; color: var(--ink); }
+  .p-vendor-head small { display: block; font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+  .p-vendor-head .star { color: var(--price); font-weight: 700; }
+  .p-shelf { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .p-sku img { width: 100%; height: 78px; border-radius: 10px; object-fit: cover; display: block; margin-bottom: 5px; }
+  .p-sku b { display: block; font-size: 12px; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .p-sku-foot { display: flex; align-items: center; justify-content: space-between; margin-top: 4px; }
+  .p-sku-go {
+    background: var(--btn-primary-bg);
+    color: var(--btn-primary-ink);
+    font-size: 10px;
+    font-weight: 700;
+    padding: 3px 7px;
+    border-radius: 999px;
+  }
+
+  /* 个人中心页内容 */
+  .p-mine-card {
+    margin: 0 14px 11px;
+    padding: 14px;
+    background: var(--card-bg);
+    border-radius: var(--radius-card);
+    border: var(--card-border);
+    box-shadow: var(--card-shadow);
+  }
+  .p-mine-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+  .p-mine-head b { font-size: 15.5px; color: var(--ink); }
+  .p-mine-head small { font-size: 12px; color: var(--muted); }
+  .p-grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .p-quick-box {
+    width: 40px; height: 40px; border-radius: 13px;
+    background: var(--quick-bg);
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  /* 底部导航栏（严格 5 Tab 布局不动） */
+  .p-tabbar {
+    display: flex;
+    align-items: center;
+    background: var(--tabbar-bg);
+    backdrop-filter: blur(16px);
+    border-top: var(--tabbar-border);
+    padding: 7px 6px 14px;
+    box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.035);
+  }
+  .p-tab {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    font-size: 10.5px;
+    font-weight: 500;
+    color: var(--tab-off);
+    cursor: pointer;
+    position: relative;
+  }
+  .p-tab.on { color: var(--tab-on); font-weight: 700; }
+  .p-tab svg { width: 22px; height: 22px; }
+
+  /* 放大模式右侧设计说明面板 */
+  .spec-panel {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 24px;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  .spec-panel h3 { margin: 0 0 8px; font-size: 20px; }
+  .spec-panel p { margin: 0; font-size: 13.5px; line-height: 1.7; color: #C2C5CE; }
+  .swatches { display: flex; gap: 10px; flex-wrap: wrap; }
+  .swatch {
+    display: flex; align-items: center; gap: 8px;
+    background: rgba(255, 255, 255, 0.06);
+    padding: 6px 12px 6px 8px;
+    border-radius: 999px;
+    font-size: 12px;
+    color: #E2E4EB;
+  }
+  .swatch i { width: 18px; height: 18px; border-radius: 50%; display: block; border: 1px solid rgba(255,255,255,0.25); }
+  .spec-list { margin: 0; padding-left: 18px; font-size: 13px; line-height: 1.9; color: #D4D7DF; }
+
+  /* =========================================================
+     方案 A：蜜柠轻奢（保留品牌柠檬黄基因 · 丝绒奶油黄升级版）
+     ========================================================= */
+  .theme-a {
+    --bg-paper: #F7F7F3;
+    --hero-bg: linear-gradient(180deg, #FFE24A 0px, #FFEC7A 150px, #FFF7CC 250px, #F7F7F3 340px);
+    --ink: #191815;
+    --header-ink: #1C1808;
+    --hello-ink: #191712;
+    --hello-sub: #735C14;
+    --muted: #8C887D;
+    --tile-ink: #26231C;
+    --card-bg: #FFFFFF;
+    --card-border: 1px solid rgba(36, 29, 9, 0.045);
+    --card-shadow: 0 8px 24px rgba(84, 67, 16, 0.06);
+    --radius-card: 18px;
+    --icon-radius: 14px;
+    --help-bg: rgba(255, 255, 255, 0.56);
+    --search-bg: #FFFFFF;
+    --search-border: 1px solid rgba(255, 255, 255, 0.9);
+    --search-shadow: 0 8px 20px rgba(120, 94, 15, 0.09);
+    --btn-primary-bg: linear-gradient(135deg, #FFE54F, #FFD11A);
+    --btn-primary-ink: #1C1706;
+    --btn-primary-shadow: 0 4px 12px rgba(255, 198, 0, 0.35);
+    --dot-off: #E4E2DA;
+    --dot-on: #FFB800;
+    --badge1-bg: linear-gradient(135deg, #FF6B4A, #F03E2F);
+    --badge1-ink: #FFFFFF;
+    --badge2-bg: #FFF0B3;
+    --badge2-ink: #6B4D00;
+    --price: #F0441C;
+    --accent-bar: linear-gradient(90deg, #FFD819, #FFB300);
+    --channel-off: #7A631D;
+    --pill-on-bg: #1B1914;
+    --pill-on-ink: #FFE047;
+    --quick-bg: #F6F5EF;
+    --tabbar-bg: rgba(255, 255, 255, 0.95);
+    --tabbar-border: 1px solid rgba(36, 29, 9, 0.06);
+    --tab-off: #8E8A80;
+    --tab-on: #191815;
+    --tab-fill: #FFDC27;
+  }
+
+  /* =========================================================
+     方案 B：海风青柠（清透热带翡翠绿 · 小象/叮咚清爽高级感）
+     ========================================================= */
+  .theme-b {
+    --bg-paper: #F3F7F5;
+    --hero-bg: linear-gradient(175deg, #10B981 0px, #34D399 130px, #CCFBF1 255px, #F3F7F5 350px);
+    --ink: #12211C;
+    --header-ink: #FFFFFF;
+    --hello-ink: #FFFFFF;
+    --hello-sub: rgba(255, 255, 255, 0.88);
+    --muted: #768881;
+    --tile-ink: #1E332C;
+    --card-bg: #FFFFFF;
+    --card-border: 1px solid rgba(16, 185, 129, 0.08);
+    --card-shadow: 0 8px 24px rgba(10, 74, 54, 0.06);
+    --radius-card: 18px;
+    --icon-radius: 15px;
+    --help-bg: rgba(255, 255, 255, 0.22);
+    --search-bg: #FFFFFF;
+    --search-border: 1px solid rgba(255, 255, 255, 0.85);
+    --search-shadow: 0 10px 22px rgba(6, 95, 70, 0.12);
+    --btn-primary-bg: linear-gradient(135deg, #10B981, #059669);
+    --btn-primary-ink: #FFFFFF;
+    --btn-primary-shadow: 0 4px 12px rgba(16, 185, 129, 0.34);
+    --dot-off: #D6E4DF;
+    --dot-on: #10B981;
+    --badge1-bg: linear-gradient(135deg, #FF7043, #F4511E);
+    --badge1-ink: #FFFFFF;
+    --badge2-bg: #D1FAE5;
+    --badge2-ink: #047857;
+    --price: #F4511E;
+    --accent-bar: linear-gradient(90deg, #10B981, #34D399);
+    --channel-off: rgba(255, 255, 255, 0.72);
+    --pill-on-bg: #064E3B;
+    --pill-on-ink: #6EE7B7;
+    --quick-bg: #ECFDF5;
+    --tabbar-bg: rgba(255, 255, 255, 0.96);
+    --tabbar-border: 1px solid rgba(16, 185, 129, 0.09);
+    --tab-off: #7E928A;
+    --tab-on: #059669;
+    --tab-fill: #A7F3D0;
+  }
+
+  /* =========================================================
+     方案 C：奶油黑金（极简轻奢 · Apple / 精品生活方式美学）
+     ========================================================= */
+  .theme-c {
+    --bg-paper: #F6F5F1;
+    --hero-bg: linear-gradient(180deg, #FBF6EA 0px, #F7F2E4 180px, #F6F5F1 310px);
+    --ink: #151412;
+    --header-ink: #151412;
+    --hello-ink: #151412;
+    --hello-sub: #8C7A5B;
+    --muted: #8B8780;
+    --tile-ink: #24221E;
+    --card-bg: #FFFFFF;
+    --card-border: 1px solid rgba(21, 20, 18, 0.06);
+    --card-shadow: 0 6px 22px rgba(21, 20, 18, 0.045);
+    --radius-card: 20px;
+    --icon-radius: 15px;
+    --help-bg: #FFFFFF;
+    --search-bg: #FFFFFF;
+    --search-border: 1px solid rgba(21, 20, 18, 0.09);
+    --search-shadow: 0 6px 18px rgba(21, 20, 18, 0.05);
+    --btn-primary-bg: #171614;
+    --btn-primary-ink: #F5D06B;
+    --btn-primary-shadow: 0 4px 12px rgba(21, 20, 18, 0.22);
+    --dot-off: #E0DDD5;
+    --dot-on: #171614;
+    --badge1-bg: #171614;
+    --badge1-ink: #F5D06B;
+    --badge2-bg: #F6ECDA;
+    --badge2-ink: #8A611C;
+    --price: #D9481E;
+    --accent-bar: #171614;
+    --channel-off: #938C80;
+    --pill-on-bg: #171614;
+    --pill-on-ink: #FFFFFF;
+    --quick-bg: #F7F4EC;
+    --tabbar-bg: rgba(255, 255, 255, 0.96);
+    --tabbar-border: 1px solid rgba(21, 20, 18, 0.07);
+    --tab-off: #969189;
+    --tab-on: #151412;
+    --tab-fill: #F5D06B;
+  }
+
+  /* =========================================================
+     方案 D：日落珊瑚（暖阳蜜桃橙 · 活力食欲市集美学）
+     ========================================================= */
+  .theme-d {
+    --bg-paper: #FAF7F4;
+    --hero-bg: linear-gradient(175deg, #FF7A2F 0px, #FFA952 135px, #FFE8CC 255px, #FAF7F4 350px);
+    --ink: #291B12;
+    --header-ink: #FFFFFF;
+    --hello-ink: #FFFFFF;
+    --hello-sub: rgba(255, 255, 255, 0.9);
+    --muted: #927E71;
+    --tile-ink: #38261B;
+    --card-bg: #FFFFFF;
+    --card-border: 1px solid rgba(255, 122, 47, 0.08);
+    --card-shadow: 0 8px 24px rgba(140, 62, 16, 0.065);
+    --radius-card: 18px;
+    --icon-radius: 14px;
+    --help-bg: rgba(255, 255, 255, 0.24);
+    --search-bg: #FFFFFF;
+    --search-border: 1px solid rgba(255, 255, 255, 0.85);
+    --search-shadow: 0 10px 22px rgba(168, 62, 12, 0.14);
+    --btn-primary-bg: linear-gradient(135deg, #FF7A2F, #F04B1A);
+    --btn-primary-ink: #FFFFFF;
+    --btn-primary-shadow: 0 4px 12px rgba(240, 75, 26, 0.34);
+    --dot-off: #EAE0D8;
+    --dot-on: #FF6B24;
+    --badge1-bg: linear-gradient(135deg, #FF512F, #DD2476);
+    --badge1-ink: #FFFFFF;
+    --badge2-bg: #FFEDD5;
+    --badge2-ink: #C2410C;
+    --price: #E83F1A;
+    --accent-bar: linear-gradient(90deg, #FF7A2F, #FF4D2D);
+    --channel-off: rgba(255, 255, 255, 0.74);
+    --pill-on-bg: #2E1B11;
+    --pill-on-ink: #FFB77A;
+    --quick-bg: #FFF5ED;
+    --tabbar-bg: rgba(255, 255, 255, 0.96);
+    --tabbar-border: 1px solid rgba(255, 122, 47, 0.08);
+    --tab-off: #9B887C;
+    --tab-on: #F04B1A;
+    --tab-fill: #FFD2B8;
+  }
+</style>
+</head>
+<body>
+  <div class="studio-bar">
+    <div class="studio-brand">
+      <span class="studio-badge">UI 视觉提案 · 布局不变</span>
+      <span class="studio-title">索马里华人生活圈 · 4套现代 UI 方案对比</span>
+      <span class="studio-sub">严格保持现有页面结构与信息密度，仅升级配色、图标、字体与质感</span>
+    </div>
+    <div class="studio-controls">
+      <div class="seg" id="pageSeg">
+        <button class="active" onclick="setPreviewPage('home')">首页</button>
+        <button onclick="setPreviewPage('food')">外卖</button>
+        <button onclick="setPreviewPage('mine')">我的</button>
+      </div>
+      <div class="seg" id="viewSeg">
+        <button class="active" onclick="setSingle(null)">四版并排对比</button>
+        <button onclick="setSingle('a')">A 蜜柠轻奢</button>
+        <button onclick="setSingle('b')">B 海风青柠</button>
+        <button onclick="setSingle('c')">C 奶油黑金</button>
+        <button onclick="setSingle('d')">D 日落珊瑚</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="stage">
+    <div id="grid" class="compare-grid"></div>
+  </div>
+
+<script>
+const IMG = '/apps/mp-weixin/src/static/images/';
+
+const THEMES = [
+  {
+    id: 'a',
+    cls: 'theme-a',
+    name: '方案 A · 蜜柠轻奢',
+    badge: '推荐 · 品牌延续',
+    tagline: '柔和丝绒奶柠黄 + 多彩柔雾图标 + 黑金高对比',
+    iconStyle: 'pastel',
+    swatches: [
+      ['丝绒奶柠', '#FFE24A'],
+      ['曜石炭黑', '#191815'],
+      ['暖阳橙红', '#F0441C'],
+      ['温润米白', '#F7F7F3'],
+    ],
+    points: [
+      '完整保留「柠黄市集」品牌识别度，但去除刺眼荧光感，改为丝绒奶柠渐变。',
+      '金刚区图标采用「通透淡彩超椭圆底托 + 双色实心渐变矢量」，轻盈精致不花哨。',
+      '外卖/团购筛选激活胶囊改用「黑底亮黄字」，对比度极佳、现代感强。',
+      '现代几何数字字体（tabular-nums）让美元价格利落清晰。',
+    ],
+  },
+  {
+    id: 'b',
+    cls: 'theme-b',
+    name: '方案 B · 海风青柠',
+    badge: '清爽 · 热带海滨',
+    tagline: '翡翠薄荷青渐变 + 白色顶栏文字 + 日落橙冷暖撞色',
+    iconStyle: 'glass',
+    swatches: [
+      ['翡翠海风', '#10B981'],
+      ['薄荷清雾', '#CCFBF1'],
+      ['日落撞橙', '#F4511E'],
+      ['清透雾白', '#F3F7F5'],
+    ],
+    points: [
+      '呼应索马里印度洋海滨气息，主色升级为高级翡翠薄荷青，清凉耐看、不油腻。',
+      '顶部纯白标题与半透明毛玻璃客服胶囊，视觉高级感对标叮咚/小象超市/Grab。',
+      '价格与团购标签用日落橙点亮，形成经典冷暖撞色，转化重点一目了然。',
+      '图标采用通透柔玻璃底托 + 清新多色层次图形，整体极为干净。',
+    ],
+  },
+  {
+    id: 'c',
+    cls: 'theme-c',
+    name: '方案 C · 奶油黑金',
+    badge: '极简 · 精品生活',
+    tagline: '温润奶油杏底 + 曜石黑流金主按钮 + 克制精品感',
+    iconStyle: 'minimal',
+    swatches: [
+      ['奶油暖杏', '#FBF6EA'],
+      ['曜石黑', '#171614'],
+      ['流光琥珀', '#F5D06B'],
+      ['焦糖暖橙', '#D9481E'],
+    ],
+    points: [
+      '跳出传统“大彩头”团购套路，用极简奶油暖白 + 曜石黑流金塑造高端海外华人生活平台。',
+      '图标使用精致珍珠白微立体底托 + 高级琥珀/深墨双色精绘，克制耐看、审美上限高。',
+      '卡片圆角加大至 20px，微细发丝线边框 + 轻柔投影，呼吸感类似 Apple / 得物。',
+      '主按钮曜石黑配流金字，既有质感又不抢夺商品照片本身的光彩。',
+    ],
+  },
+  {
+    id: 'd',
+    cls: 'theme-d',
+    name: '方案 D · 日落珊瑚',
+    badge: '活力 · 食欲市集',
+    tagline: '暖阳蜜桃橙渐变 + 深焦糖棕文字 + 饱满糖果微 3D 图标',
+    iconStyle: 'candy',
+    swatches: [
+      ['日落珊瑚', '#FF7A2F'],
+      ['蜜桃暖金', '#FFA952'],
+      ['焦糖深棕', '#291B12'],
+      ['暖杏纸白', '#FAF7F4'],
+    ],
+    points: [
+      '温暖热烈的日落蜜桃橙主视觉，极具餐饮外卖与市集烟火气，视觉食欲感拉满。',
+      '全局用深焦糖棕 #291B12 替代死板纯黑文字，整屏暖色调和谐统一。',
+      '金刚区采用饱满微 3D 糖果渐变微标（统一斜向高光 + 柔软彩影），年轻有活力。',
+      '适合主打美食团购、华人外卖与同城热闹消费场景。',
+    ],
+  },
+];
+
+// 10 个现代多色层次图标（根据方案自动调整底托材质）
+const TILES = [
+  {
+    name: '美食团购', color: '#F03D4B', bg: 'linear-gradient(145deg,#FFF0EE,#FFDAD6)', candy: 'linear-gradient(145deg,#FF7A6B,#EA384D)',
+    svg: (m) => m === 'candy'
+      ? `<svg viewBox="0 0 48 48"><path d="M10 15a4 4 0 0 1 4-4h20a4 4 0 0 1 4 4v4.5a4.5 4.5 0 0 0 0 9V33a4 4 0 0 1-4 4H14a4 4 0 0 1-4-4v-4.5a4.5 4.5 0 0 0 0-9V15z" fill="#FFF" fill-opacity=".95"/><circle cx="21" cy="24" r="4.5" fill="#FF9F1C"/><path d="M29 15v3M29 22v4M29 30v3" stroke="#EA384D" stroke-opacity=".45" stroke-width="2.4" stroke-linecap="round"/></svg>`
+      : m === 'minimal'
+      ? `<svg viewBox="0 0 48 48"><path d="M9 15a4 4 0 0 1 4-4h22a4 4 0 0 1 4 4v4.5a4.5 4.5 0 0 0 0 9V33a4 4 0 0 1-4 4H13a4 4 0 0 1-4-4v-4.5a4.5 4.5 0 0 0 0-9V15z" fill="#1C1B18"/><circle cx="20" cy="24" r="5" fill="#F5D06B"/><path d="M29 15v3M29 22v4M29 30v3" stroke="#F5D06B" stroke-opacity=".6" stroke-width="2.2" stroke-linecap="round"/></svg>`
+      : `<svg viewBox="0 0 48 48"><path d="M8 14a4 4 0 0 1 4-4h24a4 4 0 0 1 4 4v5a4.8 4.8 0 0 0 0 9.6V34a4 4 0 0 1-4 4H12a4 4 0 0 1-4-4v-5.4a4.8 4.8 0 0 0 0-9.6V14z" fill="#F44353"/><circle cx="19.5" cy="24" r="5.5" fill="#FFD147"/><path d="M29 14v3M29 22v4M29 31v3" stroke="#FFF" stroke-opacity=".6" stroke-width="2.4" stroke-linecap="round"/></svg>`
+  },
+  {
+    name: '外卖到家', color: '#F76B1C', bg: 'linear-gradient(145deg,#FFF4E8,#FFE0BF)', candy: 'linear-gradient(145deg,#FFB347,#F76B1C)',
+    svg: (m) => m === 'candy'
+      ? `<svg viewBox="0 0 48 48"><path d="M16 14.5c0-2 1.6-2.8 1.6-4.5M24 13.5c0-2 1.6-2.8 1.6-4.5M32 14.5c0-2 1.6-2.8 1.6-4.5" stroke="#FFF" stroke-width="2.5" stroke-linecap="round" fill="none"/><path d="M9 23h30c0 8-6.4 13.5-15 13.5S9 31 9 23z" fill="#FFF" fill-opacity=".95"/><rect x="7" y="20" width="34" height="4.4" rx="2.2" fill="#FFE680"/></svg>`
+      : m === 'minimal'
+      ? `<svg viewBox="0 0 48 48"><path d="M16 14.5c0-2 1.6-2.8 1.6-4.5M24 13.5c0-2 1.6-2.8 1.6-4.5M32 14.5c0-2 1.6-2.8 1.6-4.5" stroke="#D98A1B" stroke-width="2.5" stroke-linecap="round" fill="none"/><path d="M9 23h30c0 8-6.4 13.5-15 13.5S9 31 9 23z" fill="#1C1B18"/><rect x="7" y="20" width="34" height="4.4" rx="2.2" fill="#F5D06B"/></svg>`
+      : `<svg viewBox="0 0 48 48"><path d="M16 14.5c0-2 1.6-2.8 1.6-4.5M24 13.5c0-2 1.6-2.8 1.6-4.5M32 14.5c0-2 1.6-2.8 1.6-4.5" stroke="#FF8F33" stroke-width="2.6" stroke-linecap="round" fill="none"/><path d="M8 23h32c0 8.5-7 14.5-16 14.5S8 31.5 8 23z" fill="#F76B1C"/><rect x="6" y="20" width="36" height="4.6" rx="2.3" fill="#FFCA57"/></svg>`
+  },
+  {
+    name: '超市便利', color: '#0EA86B', bg: 'linear-gradient(145deg,#EAFAF2,#C8F2DE)', candy: 'linear-gradient(145deg,#34D399,#059669)',
+    svg: (m) => m === 'candy'
+      ? `<svg viewBox="0 0 48 48"><path d="M16 19l5-8M32 19l-5-8" stroke="#FFF" stroke-width="2.8" stroke-linecap="round"/><path d="M9 19h30l-2.5 15a4 4 0 0 1-4 3.5h-17a4 4 0 0 1-4-3.5L9 19z" fill="#FFF" fill-opacity=".95"/><rect x="7" y="17.5" width="34" height="4.2" rx="2.1" fill="#A7F3D0"/><path d="M19 25v6M24 25v6M29 25v6" stroke="#059669" stroke-opacity=".55" stroke-width="2.4" stroke-linecap="round"/></svg>`
+      : m === 'minimal'
+      ? `<svg viewBox="0 0 48 48"><path d="M16 19l5-8M32 19l-5-8" stroke="#1C1B18" stroke-width="2.8" stroke-linecap="round"/><path d="M9 19h30l-2.5 15a4 4 0 0 1-4 3.5h-17a4 4 0 0 1-4-3.5L9 19z" fill="#1C1B18"/><rect x="7" y="17.5" width="34" height="4.2" rx="2.1" fill="#F5D06B"/><path d="M19 25v6M24 25v6M29 25v6" stroke="#F5D06B" stroke-opacity=".75" stroke-width="2.2" stroke-linecap="round"/></svg>`
+      : `<svg viewBox="0 0 48 48"><path d="M16 19l5-8M32 19l-5-8" stroke="#0EA86B" stroke-width="3" stroke-linecap="round"/><path d="M9 19h30l-2.6 15.5a4.2 4.2 0 0 1-4.2 3.5H15.8a4.2 4.2 0 0 1-4.2-3.5L9 19z" fill="#10B981"/><rect x="7" y="17.2" width="34" height="4.5" rx="2.2" fill="#6EE7B7"/><path d="M18.5 25.5v6.5M24 25.5v6.5M29.5 25.5v6.5" stroke="#FFF" stroke-opacity=".75" stroke-width="2.4" stroke-linecap="round"/></svg>`
+  },
+  {
+    name: '药房配送', color: '#EE3E68', bg: 'linear-gradient(145deg,#FFF0F4,#FFD6E2)', candy: 'linear-gradient(145deg,#FF7A9A,#E11D48)',
+    svg: (m) => m === 'candy'
+      ? `<svg viewBox="0 0 48 48"><g transform="rotate(-42 24 24)"><rect x="14" y="8" width="20" height="32" rx="10" fill="#FFF" fill-opacity=".96"/><path d="M14 18a10 10 0 0 1 20 0v6H14v-6z" fill="#FECDD3"/></g><circle cx="34" cy="34" r="7.5" fill="#10B981"/><path d="M34 30.8v6.4M30.8 34h6.4" stroke="#FFF" stroke-width="2.4" stroke-linecap="round"/></svg>`
+      : m === 'minimal'
+      ? `<svg viewBox="0 0 48 48"><g transform="rotate(-42 24 24)"><rect x="14" y="8" width="20" height="32" rx="10" fill="#F5E9CE" stroke="#1C1B18" stroke-width="2"/><path d="M14 18a10 10 0 0 1 20 0v6H14v-6z" fill="#1C1B18"/></g><circle cx="34" cy="34" r="7.5" fill="#F5D06B"/><path d="M34 30.8v6.4M30.8 34h6.4" stroke="#1C1B18" stroke-width="2.4" stroke-linecap="round"/></svg>`
+      : `<svg viewBox="0 0 48 48"><g transform="rotate(-42 24 24)"><rect x="14" y="8" width="20" height="32" rx="10" fill="#FFF" stroke="#FF8CA8" stroke-width="2"/><path d="M14 18a10 10 0 0 1 20 0v6H14v-6z" fill="#F43F6E"/></g><circle cx="34" cy="34" r="7.5" fill="#10B981"/><path d="M34 30.8v6.4M30.8 34h6.4" stroke="#FFF" stroke-width="2.4" stroke-linecap="round"/></svg>`
+  },
+  {
+    name: '华人租房', color: '#0D9488', bg: 'linear-gradient(145deg,#ECFEFF,#C2F4F2)', candy: 'linear-gradient(145deg,#2DD4BF,#0D9488)',
+    svg: (m) => m === 'candy'
+      ? `<svg viewBox="0 0 48 48"><path d="M24 9L8 21.5a2 2 0 0 0 1.2 3.5H12v12a3 3 0 0 0 3 3h18a3 3 0 0 0 3-3V25h2.8a2 2 0 0 0 1.2-3.5L24 9z" fill="#FFF" fill-opacity=".95"/><rect x="19.5" y="27.5" width="9" height="12.5" rx="2.5" fill="#99F6E4"/><circle cx="24" cy="19.5" r="3" fill="#FBBF24"/></svg>`
+      : m === 'minimal'
+      ? `<svg viewBox="0 0 48 48"><path d="M24 9L8 21.5a2 2 0 0 0 1.2 3.5H12v12a3 3 0 0 0 3 3h18a3 3 0 0 0 3-3V25h2.8a2 2 0 0 0 1.2-3.5L24 9z" fill="#1C1B18"/><rect x="19.5" y="27.5" width="9" height="12.5" rx="2.5" fill="#F5D06B"/><circle cx="24" cy="19.5" r="3" fill="#F5D06B"/></svg>`
+      : `<svg viewBox="0 0 48 48"><path d="M24 9L8 21.5a2 2 0 0 0 1.2 3.5H12v12a3 3 0 0 0 3 3h18a3 3 0 0 0 3-3V25h2.8a2 2 0 0 0 1.2-3.5L24 9z" fill="#14B8A6"/><rect x="19.5" y="27.5" width="9" height="12.5" rx="2.5" fill="#CCFBF1"/><circle cx="24" cy="19.5" r="3.2" fill="#FDE047"/></svg>`
+  },
+  {
+    name: '二手车买卖', color: '#2563EB', bg: 'linear-gradient(145deg,#EFF6FF,#CFE4FF)', candy: 'linear-gradient(145deg,#60A5FA,#2563EB)',
+    svg: (m) => m === 'candy'
+      ? `<svg viewBox="0 0 48 48"><path d="M12.5 22l3.4-8.2A4 4 0 0 1 19.6 11h8.8a4 4 0 0 1 3.7 2.8L35.5 22z" fill="#DBEAFE"/><rect x="7" y="21" width="34" height="13" rx="5.5" fill="#FFF" fill-opacity=".96"/><circle cx="13.5" cy="27.5" r="2.6" fill="#FBBF24"/><circle cx="34.5" cy="27.5" r="2.6" fill="#FBBF24"/></svg>`
+      : m === 'minimal'
+      ? `<svg viewBox="0 0 48 48"><path d="M12.5 22l3.4-8.2A4 4 0 0 1 19.6 11h8.8a4 4 0 0 1 3.7 2.8L35.5 22z" fill="#D8C9A6"/><rect x="7" y="21" width="34" height="13" rx="5.5" fill="#1C1B18"/><circle cx="13.5" cy="27.5" r="2.6" fill="#F5D06B"/><circle cx="34.5" cy="27.5" r="2.6" fill="#F5D06B"/></svg>`
+      : `<svg viewBox="0 0 48 48"><path d="M12.5 22l3.4-8.2A4 4 0 0 1 19.6 11h8.8a4 4 0 0 1 3.7 2.8L35.5 22z" fill="#93C5FD"/><rect x="7" y="21" width="34" height="13" rx="5.5" fill="#3B82F6"/><rect x="11" y="33" width="6" height="4.5" rx="2" fill="#1E3A8A"/><rect x="31" y="33" width="6" height="4.5" rx="2" fill="#1E3A8A"/><circle cx="13.5" cy="27.5" r="2.5" fill="#FEF08A"/><circle cx="34.5" cy="27.5" r="2.5" fill="#FEF08A"/></svg>`
+  },
+  {
+    name: '二手易货', color: '#EA580C', bg: 'linear-gradient(145deg,#FFF7ED,#FFDFC2)', candy: 'linear-gradient(145deg,#FB923C,#EA580C)',
+    svg: (m) => m === 'candy'
+      ? `<svg viewBox="0 0 48 48"><path d="M24 9l14 7.5v15L24 39l-14-7.5v-15L24 9z" fill="#FFF" fill-opacity=".95"/><path d="M24 9l14 7.5L24 24 10 16.5 24 9z" fill="#FFEDD5"/><path d="M24 24v15l14-7.5v-15L24 24z" fill="#FDBA74" fill-opacity=".55"/></svg>`
+      : m === 'minimal'
+      ? `<svg viewBox="0 0 48 48"><path d="M24 9l14 7.5v15L24 39l-14-7.5v-15L24 9z" fill="#1C1B18"/><path d="M24 9l14 7.5L24 24 10 16.5 24 9z" fill="#F5D06B"/><path d="M24 24v15l14-7.5v-15L24 24z" fill="#3B372E"/></svg>`
+      : `<svg viewBox="0 0 48 48"><path d="M24 8l15 8v16l-15 8-15-8V16l15-8z" fill="#F97316"/><path d="M24 8l15 8-15 8-15-8 15-8z" fill="#FFEDD5"/><path d="M24 24v16l15-8V16l-15 8z" fill="#C2410C" fill-opacity=".35"/></svg>`
+  },
+  {
+    name: '招工找工', color: '#7C3AED', bg: 'linear-gradient(145deg,#F5F3FF,#DDD6FE)', candy: 'linear-gradient(145deg,#A78BFA,#7C3AED)',
+    svg: (m) => m === 'candy'
+      ? `<svg viewBox="0 0 48 48"><path d="M18 15v-2.5a3 3 0 0 1 3-3h6a3 3 0 0 1 3 3V15" fill="none" stroke="#FFF" stroke-width="2.8"/><rect x="8" y="15" width="32" height="23" rx="5.5" fill="#FFF" fill-opacity=".95"/><rect x="21" y="23" width="6" height="5.5" rx="2" fill="#FBBF24"/></svg>`
+      : m === 'minimal'
+      ? `<svg viewBox="0 0 48 48"><path d="M18 15v-2.5a3 3 0 0 1 3-3h6a3 3 0 0 1 3 3V15" fill="none" stroke="#1C1B18" stroke-width="2.8"/><rect x="8" y="15" width="32" height="23" rx="5.5" fill="#1C1B18"/><rect x="21" y="23" width="6" height="5.5" rx="2" fill="#F5D06B"/></svg>`
+      : `<svg viewBox="0 0 48 48"><path d="M18 15v-2.5a3 3 0 0 1 3-3h6a3 3 0 0 1 3 3V15" fill="none" stroke="#7C3AED" stroke-width="3"/><rect x="8" y="15" width="32" height="24" rx="5.5" fill="#8B5CF6"/><rect x="21" y="23.5" width="6" height="5.5" rx="2" fill="#FDE047"/></svg>`
+  },
+  {
+    name: '酒店预订', color: '#DB2777', bg: 'linear-gradient(145deg,#FDF2F8,#FBCFE8)', candy: 'linear-gradient(145deg,#F472B6,#DB2777)',
+    svg: (m) => m === 'candy'
+      ? `<svg viewBox="0 0 48 48"><rect x="27" y="19" width="12" height="20" rx="3" fill="#FCE7F3"/><rect x="9" y="10" width="21" height="29" rx="4" fill="#FFF" fill-opacity=".95"/><rect x="14" y="16" width="4" height="4" rx="1" fill="#F472B6"/><rect x="21" y="16" width="4" height="4" rx="1" fill="#F472B6"/><rect x="14" y="23" width="4" height="4" rx="1" fill="#F472B6"/><rect x="21" y="23" width="4" height="4" rx="1" fill="#FBBF24"/></svg>`
+      : m === 'minimal'
+      ? `<svg viewBox="0 0 48 48"><rect x="27" y="19" width="12" height="20" rx="3" fill="#E6D8B8"/><rect x="9" y="10" width="21" height="29" rx="4" fill="#1C1B18"/><rect x="14" y="16" width="4" height="4" rx="1" fill="#F5D06B"/><rect x="21" y="16" width="4" height="4" rx="1" fill="#F5D06B"/><rect x="14" y="23" width="4" height="4" rx="1" fill="#F5D06B"/><rect x="21" y="23" width="4" height="4" rx="1" fill="#FFF"/></svg>`
+      : `<svg viewBox="0 0 48 48"><rect x="27" y="19" width="12" height="20" rx="3" fill="#FBCFE8"/><rect x="9" y="10" width="21" height="29" rx="4" fill="#EC4899"/><rect x="14" y="15.5" width="4" height="4" rx="1" fill="#FFF" fill-opacity=".85"/><rect x="21" y="15.5" width="4" height="4" rx="1" fill="#FFF" fill-opacity=".85"/><rect x="14" y="22.5" width="4" height="4" rx="1" fill="#FFF" fill-opacity=".85"/><rect x="21" y="22.5" width="4" height="4" rx="1" fill="#FEF08A"/></svg>`
+  },
+  {
+    name: '全部服务', color: '#4F46E5', bg: 'linear-gradient(145deg,#EEF2FF,#D9E0FF)', candy: 'linear-gradient(145deg,#818CF8,#4F46E5)',
+    svg: (m) => m === 'candy'
+      ? `<svg viewBox="0 0 48 48"><rect x="9" y="9" width="13" height="13" rx="4" fill="#FFF"/><rect x="26.5" y="8.5" width="12.5" height="12.5" rx="4" transform="rotate(12 32.7 14.7)" fill="#FDE047"/><rect x="9" y="26" width="13" height="13" rx="4" fill="#E0E7FF"/><rect x="26" y="26" width="13" height="13" rx="4" fill="#FFF"/></svg>`
+      : m === 'minimal'
+      ? `<svg viewBox="0 0 48 48"><rect x="9" y="9" width="13" height="13" rx="4" fill="#1C1B18"/><rect x="26.5" y="8.5" width="12.5" height="12.5" rx="4" transform="rotate(12 32.7 14.7)" fill="#F5D06B"/><rect x="9" y="26" width="13" height="13" rx="4" fill="#8C7E66"/><rect x="26" y="26" width="13" height="13" rx="4" fill="#1C1B18"/></svg>`
+      : `<svg viewBox="0 0 48 48"><rect x="9" y="9" width="13" height="13" rx="4" fill="#6366F1"/><rect x="26.5" y="8.5" width="12.5" height="12.5" rx="4" transform="rotate(12 32.7 14.7)" fill="#F59E0B"/><rect x="9" y="26" width="13" height="13" rx="4" fill="#A5B4FC"/><rect x="26" y="26" width="13" height="13" rx="4" fill="#4F46E5"/></svg>`
+  },
+];
+
+let previewPage = 'home';
+let singleTheme = null;
+
+function renderTileBadge(tile, mode) {
+  let style = '';
+  if (mode === 'pastel') {
+    style = `background:${tile.bg};border:1px solid ${tile.color}22;box-shadow:0 4px 10px -4px ${tile.color}38,inset 0 1px 2px rgba(255,255,255,0.85)`;
+  } else if (mode === 'glass') {
+    style = `background:linear-gradient(145deg,rgba(255,255,255,0.92),${tile.color}1F);border:1px solid ${tile.color}2A;box-shadow:0 6px 14px -6px ${tile.color}42`;
+  } else if (mode === 'minimal') {
+    style = `background:linear-gradient(145deg,#FBF9F4,#F0ECE1);border:1px solid rgba(28,27,24,0.08);box-shadow:0 4px 12px -4px rgba(28,27,24,0.1)`;
+  } else {
+    style = `background:${tile.candy};box-shadow:0 6px 14px -4px ${tile.color}55,inset 0 1.5px 2px rgba(255,255,255,0.45)`;
+  }
+  return `<div class="p-tile-icon" style="${style}">${tile.svg(mode)}</div>`;
+}
+
+function renderTabSvg(idx, active) {
+  const fill = active ? 'var(--tab-fill)' : 'none';
+  const stroke = active ? 'var(--tab-on)' : 'var(--tab-off)';
+  const sw = active ? '2' : '1.75';
+  const svgs = [
+    `<svg viewBox="0 0 24 24"><path d="M4 10.5L12 3.5L20 10.5V20a1.5 1.5 0 0 1-1.5 1.5H15v-6h-6v6H5.5A1.5 1.5 0 0 1 4 20v-9.5z" fill="${fill}" stroke="${stroke}" stroke-width="${sw}" stroke-linejoin="round"/></svg>`,
+    `<svg viewBox="0 0 24 24"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h15A1.5 1.5 0 0 1 21 6.5v3a2.5 2.5 0 0 0 0 5v3a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5v-3a2.5 2.5 0 0 0 0-5v-3z" fill="${fill}" stroke="${stroke}" stroke-width="${sw}" stroke-linejoin="round"/></svg>`,
+    `<svg viewBox="0 0 24 24"><path d="M4 12.5h16c0 4.5-3.6 7.5-8 7.5s-8-3-8-7.5z" fill="${fill}" stroke="${stroke}" stroke-width="${sw}" stroke-linejoin="round"/><path d="M8.5 9c0-1.4 1.1-2 1.1-3.2M12 8.5c0-1.4 1.1-2 1.1-3.2M15.5 9c0-1.4 1.1-2 1.1-3.2" fill="none" stroke="${stroke}" stroke-width="${sw}" stroke-linecap="round"/></svg>`,
+    `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/><path d="M8.5 15.5l2.1-5.2 5.2-2.1-2.1 5.2-5.2 2.1z" fill="${stroke}"/></svg>`,
+    `<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.8" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/><path d="M4.5 20.5c.8-4 3.8-6.2 7.5-6.2s6.7 2.2 7.5 6.2" fill="${fill}" stroke="${stroke}" stroke-width="${sw}" stroke-linecap="round"/></svg>`,
+  ];
+  return svgs[idx];
+}
+
+function renderPhoneBody(t) {
+  const header = `
+    <div class="p-header">
+      <div class="p-header-left">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 22S5 15 5 9a7 7 0 1 1 14 0c0 6-7 13-7 13z"/><circle cx="12" cy="9" r="2.5"/></svg>
+        <span>索马里南部 ﹀</span>
+      </div>
+      <div class="p-help">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 13v-2a9 9 0 0 1 18 0v4c0 4-3 6-8 6M3 11h4v6H5a2 2 0 0 1-2-2v-4zm18 0h-4v6h4v-6z"/></svg>
+        <span>客服</span>
+      </div>
+    </div>`;
+
+  if (previewPage === 'food') {
+    return `${header}
+      <div class="p-channels">
+        <span class="on">美食外卖</span>
+        <span>超市便利</span>
+      </div>
+      <div class="p-search">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#999" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <span class="p-search-ph">搜索餐厅、菜品</span>
+        <span class="p-search-btn">搜索</span>
+      </div>
+      <div class="p-pills">
+        <span class="p-pill on">全部</span>
+        <span class="p-pill">便当主食</span>
+        <span class="p-pill">特色小吃</span>
+        <span class="p-pill">饮品</span>
+      </div>
+      <div class="p-vendor">
+        <div class="p-vendor-head">
+          <img src="${IMG}food-noodle.jpg" />
+          <div>
+            <b>海岸小馆 〉</b>
+            <small><span class="star">★ 4.9 分</span>　1.2 km</small>
+            <small>月售 630　配送 $2　约 28 分钟</small>
+          </div>
+        </div>
+        <div class="p-shelf">
+          <div class="p-sku">
+            <img src="${IMG}food-noodle.jpg" />
+            <b>招牌牛肉面</b>
+            <div class="p-sku-foot"><span class="p-price">$8<span class="p-del">$10</span></span><span class="p-sku-go">进店</span></div>
+          </div>
+          <div class="p-sku">
+            <img src="${IMG}food-3.jpg" />
+            <b>香煎锅贴</b>
+            <div class="p-sku-foot"><span class="p-price">$6<span class="p-del">$8</span></span><span class="p-sku-go">进店</span></div>
+          </div>
+          <div class="p-sku">
+            <img src="${IMG}food-2.jpg" />
+            <b>芒果冰茶</b>
+            <div class="p-sku-foot"><span class="p-price">$4<span class="p-del">$5</span></span><span class="p-sku-go">进店</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="p-vendor">
+        <div class="p-vendor-head">
+          <img src="${IMG}food-6.jpg" />
+          <div>
+            <b>南洋食府 〉</b>
+            <small><span class="star">★ 4.8 分</span>　2.3 km</small>
+            <small>月售 456　配送 $2　约 35 分钟</small>
+          </div>
+        </div>
+        <div class="p-shelf">
+          <div class="p-sku">
+            <img src="${IMG}food-6.jpg" />
+            <b>脆皮烧鸭饭</b>
+            <div class="p-sku-foot"><span class="p-price">$12<span class="p-del">$15</span></span><span class="p-sku-go">进店</span></div>
+          </div>
+          <div class="p-sku">
+            <img src="${IMG}food-4.jpg" />
+            <b>鲜虾炒饭</b>
+            <div class="p-sku-foot"><span class="p-price">$9<span class="p-del">$12</span></span><span class="p-sku-go">进店</span></div>
+          </div>
+          <div class="p-sku">
+            <img src="${IMG}food-0.jpg" />
+            <b>蜜汁烤鸡</b>
+            <div class="p-sku-foot"><span class="p-price">$16<span class="p-del">$20</span></span><span class="p-sku-go">进店</span></div>
+          </div>
+        </div>
+      </div>`;
+  }
+
+  if (previewPage === 'mine') {
+    const orderTiles = [TILES[0], TILES[1], TILES[2], TILES[3]];
+    const labels = ['团购', '美食外卖', '超市便利', '药房配送'];
+    return `${header}
+      <div class="p-hello">
+        <div>
+          <small>索马里南部  /  体验账号</small>
+          <h1>我的生活圈</h1>
+        </div>
+        <img class="p-camel" src="${IMG}camel.png" />
+      </div>
+      <div class="p-mine-card">
+        <div class="p-mine-head"><b>我的订单</b><small>全部订单 〉</small></div>
+        <div class="p-grid-4">
+          ${orderTiles.map((tl, idx) => `<div class="p-tile">${renderTileBadge(tl, t.iconStyle)}<span>${labels[idx]}</span></div>`).join('')}
+        </div>
+      </div>
+      <div class="p-mine-card">
+        <div class="p-mine-head"><b>常用服务</b></div>
+        <div class="p-grid-4">
+          ${['团购券', '购物车', '收货地址', '平台客服'].map((name, i) => `
+            <div class="p-tile">
+              <div class="p-quick-box">${renderTabSvg([1, 2, 3, 4][i], true)}</div>
+              <span>${name}</span>
+            </div>`).join('')}
+        </div>
+      </div>
+      <div style="padding:4px 18px 8px;font-size:16px;font-weight:700;color:var(--ink)">猜你喜欢</div>
+      <div class="p-duo">
+        <div class="p-feature">
+          <div class="p-lead"><b>果茶双杯</b><em class="b1">到店享</em><i>›</i></div>
+          <img src="${IMG}food-2.jpg" />
+          <div class="p-caption">夏日果茶双杯</div>
+          <div class="p-price-row">
+            <span><span class="p-price">$6</span><span class="p-del">$8</span></span>
+            <span class="p-meta-sm">到店核销</span>
+          </div>
+        </div>
+        <div class="p-feature">
+          <div class="p-lead"><b>人气主食</b><em class="b2">热卖</em><i>›</i></div>
+          <img src="${IMG}food-5.jpg" />
+          <div class="p-caption">干炒牛河</div>
+          <div class="p-price-row">
+            <span><span class="p-price">$10</span><span class="p-del">$13</span></span>
+            <span class="p-meta-sm">商家配送</span>
+          </div>
+        </div>
+      </div>`;
+  }
+
+  // 默认首页（严格保持现有布局不动）
+  return `${header}
+    <div class="p-hello">
+      <div>
+        <small>华人生活圈  /  每日精选</small>
+        <h1>今天想逛点什么？</h1>
+      </div>
+      <img class="p-camel" src="${IMG}camel.png" />
+    </div>
+    <div class="p-search">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#999" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      <span class="p-search-ph">搜索美食、商家、本地服务</span>
+      <span class="p-search-btn">搜索</span>
+    </div>
+    <div class="p-grid-card">
+      <div class="p-grid-5">
+        ${TILES.map(tl => `<div class="p-tile">${renderTileBadge(tl, t.iconStyle)}<span>${tl.name}</span></div>`).join('')}
+      </div>
+      <div class="p-dots"><span class="p-dot on"></span><span class="p-dot"></span></div>
+    </div>
+    <div class="p-duo">
+      <div class="p-feature">
+        <div class="p-lead"><b>今日团购</b><em class="b1">到店享</em><i>›</i></div>
+        <img src="${IMG}food-0.jpg" />
+        <div class="p-caption">招牌烤鸡双人餐</div>
+        <div class="p-price-row">
+          <span><span class="p-price">$22</span><span class="p-del">$32</span></span>
+          <span class="p-meta-sm">到店核销</span>
+        </div>
+      </div>
+      <div class="p-feature">
+        <div class="p-lead"><b>外卖精选</b><em class="b2">热门</em><i>›</i></div>
+        <img src="${IMG}food-noodle.jpg" />
+        <div class="p-caption">招牌牛肉面</div>
+        <div class="p-price-row">
+          <span><span class="p-price">$8</span><span class="p-del">$10</span></span>
+          <span class="p-meta-sm">商家配送</span>
+        </div>
+      </div>
+    </div>
+    <div class="p-dots" style="margin:8px 0 4px"><span class="p-dot on"></span><span class="p-dot"></span><span class="p-dot"></span></div>
+    <div class="p-filter">
+      <span class="on">推荐</span><span>住房</span><span>二手</span><span>工作</span><span>服务</span>
+    </div>
+    <div class="p-feed">
+      <div class="p-listing">
+        <img src="${IMG}local-car.jpg" />
+        <div class="p-listing-copy">
+          <h3>丰田兰德酷路泽</h3>
+          <small>2022年 · 3万公里</small>
+          <span class="p-price">$32,000</span>
+        </div>
+      </div>
+      <div class="p-listing">
+        <img src="${IMG}local-house.jpg" />
+        <div class="p-listing-copy">
+          <h3>海景两居室出租</h3>
+          <small>两室一厅 · 家具齐全</small>
+          <span class="p-price">$500/月</span>
+        </div>
+      </div>
+    </div>`;
+}
+
+function render() {
+  const grid = document.getElementById('grid');
+  grid.classList.toggle('single-mode', Boolean(singleTheme));
+  const list = singleTheme ? THEMES.filter(t => t.id === singleTheme) : THEMES;
+  const activeTabIdx = previewPage === 'food' ? 2 : previewPage === 'mine' ? 4 : 0;
+
+  grid.innerHTML = list.map(t => `
+    <div class="theme-column">
+      <div class="theme-meta">
+        <div class="theme-meta-left">
+          <h2>${t.name} <span class="theme-tag">${t.badge}</span></h2>
+          <p>${t.tagline}</p>
+        </div>
+        <button class="zoom-btn" onclick="setSingle('${singleTheme === t.id ? '' : t.id}')">
+          ${singleTheme === t.id ? '返回对比' : '放大精看'}
+        </button>
+      </div>
+      <div class="phone ${t.cls}">
+        <div class="phone-scroll">${renderPhoneBody(t)}</div>
+        <div class="p-tabbar">
+          ${['首页','团购','外卖','本地服务','我的'].map((n, i) => `
+            <div class="p-tab ${i === activeTabIdx ? 'on' : ''}" onclick="setPreviewPage('${i === 2 ? 'food' : i === 4 ? 'mine' : 'home'}')">
+              ${renderTabSvg(i, i === activeTabIdx)}
+              <span>${n}</span>
+            </div>`).join('')}
+        </div>
+      </div>
+    </div>
+  `).join('') + (singleTheme ? (() => {
+    const t = list[0];
+    return `
+      <div class="spec-panel">
+        <div>
+          <h3>${t.name} · 设计规范</h3>
+          <p>${t.tagline}</p>
+        </div>
+        <div>
+          <div style="font-size:12px;color:#9A9DA6;margin-bottom:10px;font-weight:600">核心色板</div>
+          <div class="swatches">
+            ${t.swatches.map(([k, hex]) => `<div class="swatch"><i style="background:${hex}"></i><span>${k} ${hex}</span></div>`).join('')}
+          </div>
+        </div>
+        <div>
+          <div style="font-size:12px;color:#9A9DA6;margin-bottom:8px;font-weight:600">主要视觉升级点（零布局变动）</div>
+          <ul class="spec-list">${t.points.map(p => `<li>${p}</li>`).join('')}</ul>
+        </div>
+        <div style="font-size:12.5px;color:#9A9DA6;border-top:1px solid rgba(255,255,255,0.08);padding-top:14px">
+          提示：点击手机底部「首页 / 外卖 / 我的」或顶部切换栏，可查看整套方案在多页面的完整视觉表现。选定方案后告诉我编号（A / B / C / D 或混搭某套的图标+某套的配色），我立刻为你同步落地到正式微信小程序代码中。
+        </div>
+      </div>`;
+  })() : '');
+
+  document.querySelectorAll('#pageSeg button').forEach((b, i) => {
+    b.classList.toggle('active', ['home', 'food', 'mine'][i] === previewPage);
+  });
+  document.querySelectorAll('#viewSeg button').forEach((b, i) => {
+    const vals = [null, 'a', 'b', 'c', 'd'];
+    b.classList.toggle('active', vals[i] === singleTheme);
+  });
+}
+
+window.setPreviewPage = (p) => { previewPage = p; render(); };
+window.setSingle = (id) => { singleTheme = id || null; render(); };
+render();
+</script>
+</body>
+</html>

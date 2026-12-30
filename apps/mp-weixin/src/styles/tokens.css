@@ -1,0 +1,28 @@
+/* 方案 A · 蜜柠轻奢 + F1 · 大厂几何黑设计令牌（100cqw = 750rpx，1cqw = 7.5rpx） */
+
+page {
+  --color-primary: #FFE24A;
+  --color-primary-bright: #FFE54F;
+  --color-primary-deep: #FFD11A;
+  --color-primary-soft: #FFEC7A;
+  --color-primary-tint: #FFF7CC;
+  --color-primary-pale: #FFF8D6;
+  --color-price: #F0441C;
+  --color-price-deep: #E53B16;
+  --color-ink: #191815;
+  --color-ink-btn: #1C1706;
+  --color-sub: #8C887D;
+  --color-muted: #735C14;
+  --color-paper: #F7F7F3;
+  --color-white: #FFFFFF;
+  --color-border: #EBE9E1;
+  --color-divider: #EFECE4;
+
+  --font-display: "Noto Sans SC", "PingFang SC", "HarmonyOS Sans SC", "MiSans", -apple-system, BlinkMacSystemFont, "Segoe UI Variable", "Microsoft YaHei UI", sans-serif;
+  --font-num: "Plus Jakarta Sans", "DIN Alternate", "SF Pro Rounded", "SF Pro Display", -apple-system, sans-serif;
+
+  --radius-card: 36rpx;
+  --radius-card-sm: 24rpx;
+  --radius-thumb: 22rpx;
+  --radius-pill: 999rpx;
+}
