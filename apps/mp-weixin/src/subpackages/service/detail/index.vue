@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <view v-if="item" class="paper-bg">
     <NavHeader back-title="服务详情" bg-color="#FFDF28" :sticky="true" />
 
@@ -23,7 +23,7 @@
         <image class="pin-ic" src="/static/icons/ic-pin.svg" mode="aspectFit" />
         <text class="merchant-name">{{ item.merchantName }}</text>
       </view>
-      <text class="sub-text">索马里南部 · {{ zoneName }}</text>
+      <text class="sub-text">索马里兰 · {{ zoneName }}</text>
     </view>
 
     <!-- 服务详情（展示型：无加购与下单） -->

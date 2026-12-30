@@ -1,9 +1,9 @@
-<template>
+﻿<template>
   <view class="mine-view">
     <!-- 问候头 + 骆驼 -->
     <view class="hello-banner">
       <view>
-        <text class="hello-sub">索马里南部  /  体验账号</text>
+        <text class="hello-sub">索马里兰  /  体验账号</text>
         <text class="hello-title">我的生活圈</text>
       </view>
       <image class="hello-camel" src="/static/images/camel.png" mode="aspectFit" />

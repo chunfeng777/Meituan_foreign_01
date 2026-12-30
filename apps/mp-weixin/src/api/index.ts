@@ -1,4 +1,4 @@
-import { API_CONFIG, httpRequest } from './client'
+﻿import { API_CONFIG, httpRequest } from './client'
 import {
   ADDRESSES,
   CATALOG_ITEMS,
@@ -51,7 +51,7 @@ export const appApi = {
   }> {
     if (API_CONFIG.useMock) {
       return {
-        regionName: '索马里南部',
+        regionName: '索马里兰',
         tilePage1: HOME_TILE_PAGE_1,
         tilePage2: HOME_TILE_PAGE_2,
         directoryGroups: SERVICE_DIRECTORY_GROUPS,

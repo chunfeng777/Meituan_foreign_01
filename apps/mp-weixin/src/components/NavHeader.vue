@@ -22,7 +22,7 @@
       <slot name="center">
         <view v-if="showRegion" class="nav-region-btn" @tap="handleRegionTap">
           <image class="nav-icon-sm" src="/static/icons/ic-pin.svg" mode="aspectFit" />
-          <text class="nav-region-text">索马里南部 ﹀</text>
+          <text class="nav-region-text">索马里兰 ﹀</text>
         </view>
         <text v-else-if="title && !backTitle" class="nav-title">{{ title }}</text>
       </slot>
@@ -90,7 +90,7 @@ function handleRegionTap() {
   emit('regionTap')
   uni.showModal({
     title: '当前服务范围',
-    content: '当前仅支持索马里南部地区（演示区域）。',
+    content: '当前仅支持索马里兰地区（演示区域）。',
     showCancel: false,
     confirmText: '知道了',
   })

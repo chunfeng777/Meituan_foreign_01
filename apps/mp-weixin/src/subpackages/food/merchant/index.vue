@@ -314,7 +314,7 @@ function toggleSearch() {
 function showShare() {
   uni.showModal({
     title: '分享店铺',
-    content: `${merchant.value?.name || ''} · 索马里南部（演示分享卡片，不会发送消息）`,
+    content: `${merchant.value?.name || ''} · 索马里兰（演示分享卡片，不会发送消息）`,
     showCancel: false,
   })
 }

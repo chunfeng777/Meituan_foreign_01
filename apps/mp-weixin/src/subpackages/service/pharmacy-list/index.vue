@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <view class="paper-bg">
     <NavHeader back-title="药房配送" bg-color="#FFDC27" :sticky="true" />
 
@@ -39,7 +39,7 @@
       </view>
     </view>
 
-    <text class="hc-hint">索马里南部 · 门店、商品及配送信息均为演示</text>
+    <text class="hc-hint">索马里兰 · 门店、商品及配送信息均为演示</text>
 
     <!-- 药房列表 -->
     <view v-if="filteredStores.length > 0">
