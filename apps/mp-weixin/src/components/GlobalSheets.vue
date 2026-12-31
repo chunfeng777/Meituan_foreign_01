@@ -68,13 +68,14 @@
     </view>
   </HalfSheet>
 
-  <!-- 3. 平台客服半屏弹窗 -->
+  <!-- 3. 平台客服半屏弹窗（含常见问题 + 在线客服对话） -->
   <HalfSheet
     :visible="appStore.showSupportSheet"
-    title="平台客服"
+    :title="supportMode === 'chat' ? '在线客服' : '平台客服'"
     @close="closeSupport"
   >
-    <view v-if="appStore.supportFaqIndex < 0">
+    <!-- 常见问题列表 -->
+    <view v-if="supportMode === 'faq' && appStore.supportFaqIndex < 0">
       <text class="sub-text support-sub">常见问题 · 模拟客服</text>
       <view
         v-for="(faq, idx) in faqs"
@@ -85,14 +86,92 @@
         <text class="sheet-opt-label">{{ faq.q }}</text>
         <text class="sheet-opt-arrow">›</text>
       </view>
+
+      <!-- 在线客服入口卡片 -->
+      <view class="online-entry" @tap="openOnlineChat">
+        <view class="online-entry-left">
+          <view class="online-avatar-wrap">
+            <image class="online-avatar" src="/static/images/camel.png" mode="aspectFit" />
+            <view class="online-dot" />
+          </view>
+          <view>
+            <text class="online-title">在线客服</text>
+            <text class="sub-text online-sub">中文专席在线 · 09:00–22:00</text>
+          </view>
+        </view>
+        <view class="btn-primary online-go-btn">立即咨询</view>
+      </view>
     </view>
-    <view v-else>
+
+    <!-- 常见问题详情 -->
+    <view v-else-if="supportMode === 'faq'">
       <view class="faq-answer-box">
         <text class="faq-answer-text">{{ faqs[appStore.supportFaqIndex]?.a }}</text>
       </view>
-      <view class="btn-primary btn-wide" @tap="appStore.supportFaqIndex = -1">
-        其他问题
+      <view class="faq-actions">
+        <view class="btn-plain faq-act-half" @tap="appStore.supportFaqIndex = -1">其他问题</view>
+        <view class="btn-primary faq-act-half" @tap="openOnlineChat">联系在线客服</view>
       </view>
+    </view>
+
+    <!-- 在线客服对话界面 -->
+    <view v-else class="chat-panel">
+      <view class="flex-between chat-bar">
+        <view class="flex-row chat-agent">
+          <view class="online-dot-inline" />
+          <text class="chat-agent-name">索马里兰中文客服 · 在线</text>
+        </view>
+        <text class="chat-back-faq" @tap="supportMode = 'faq'">常见问题</text>
+      </view>
+
+      <scroll-view scroll-y class="chat-messages" :scroll-top="chatScrollTop">
+        <view
+          v-for="(msg, idx) in chatMessages"
+          :key="idx"
+          class="chat-row"
+          :class="msg.role === 'user' ? 'chat-row-user' : 'chat-row-bot'"
+        >
+          <view class="chat-bubble" :class="msg.role === 'user' ? 'bubble-user' : 'bubble-bot'">
+            <text class="chat-text">{{ msg.text }}</text>
+            <text class="chat-time">{{ msg.time }}</text>
+          </view>
+        </view>
+      </scroll-view>
+
+      <!-- 快捷提问胶囊 -->
+      <scroll-view scroll-x class="chat-quick-scroll" :show-scrollbar="false">
+        <view class="chat-quick-row">
+          <view
+            v-for="q in quickQuestions"
+            :key="q"
+            class="chat-quick-pill"
+            @tap="sendChatMessage(q)"
+          >
+            {{ q }}
+          </view>
+        </view>
+      </scroll-view>
+
+      <!-- 输入与发送 -->
+      <view class="chat-input-bar">
+        <input
+          v-model="chatInput"
+          class="chat-input"
+          type="text"
+          confirm-type="send"
+          placeholder="请输入您的问题..."
+          placeholder-style="color:#8C887D"
+          @confirm="sendChatMessage()"
+        />
+        <view
+          class="btn-primary chat-send-btn"
+          :class="{ 'btn-primary-disabled': !chatInput.trim() }"
+          @tap="sendChatMessage()"
+        >
+          发送
+        </view>
+      </view>
+      <text class="chat-demo-tip">演示在线客服 · 正式版可接入微信原生客服会话</text>
     </view>
   </HalfSheet>
 
@@ -141,6 +220,31 @@ const faqs = appApi.getSupportFaqs()
 const addresses = appApi.getAddresses()
 
 const contactSubView = ref<number | null>(null)
+const supportMode = ref<'faq' | 'chat'>('faq')
+const chatInput = ref('')
+const chatScrollTop = ref(0)
+
+interface ChatMsg {
+  role: 'bot' | 'user'
+  text: string
+  time: string
+}
+
+const quickQuestions = ['配送费怎么算？', '支持哪些支付方式？', '团购券怎么核销？', '转人工微信号']
+
+function nowShortTime(): string {
+  const d = new Date()
+  const pad = (n: number) => String(n).padStart(2, '0')
+  return `${pad(d.getHours())}:${pad(d.getMinutes())}`
+}
+
+const chatMessages = ref<ChatMsg[]>([
+  {
+    role: 'bot',
+    text: '您好！欢迎来到索马里兰华人生活圈在线客服，请问有什么可以帮您？您也可以直接点击下方快捷问题咨询。',
+    time: nowShortTime(),
+  },
+])
 
 const contactChannels = [
   { label: '拨打电话', icon: '/static/icons/ic-phone-gold.svg' },
@@ -201,6 +305,44 @@ function onSelectContactChannel(idx: number) {
 function closeSupport() {
   appStore.showSupportSheet = false
   appStore.supportFaqIndex = -1
+  supportMode.value = 'faq'
+}
+
+function openOnlineChat() {
+  supportMode.value = 'chat'
+  chatScrollTop.value = chatMessages.value.length * 200
+}
+
+function buildAutoReply(question: string): string {
+  if (question.includes('配送') || question.includes('运费') || question.includes('自取')) {
+    return '美食外卖、华人自营超市及药房配送默认配送费 $2（演示规则）；美食外卖支持切换「到店自取」免配送费，约 15 分钟可取。'
+  }
+  if (question.includes('支付') || question.includes('美元') || question.includes('付款')) {
+    return '平台商品统一美元标价，支持线上微信支付与线下美元现金支付（当前为原型演示，不会真实扣款）。'
+  }
+  if (question.includes('团购') || question.includes('核销') || question.includes('券') || question.includes('退款')) {
+    return '团购支付后按份生成团购券，可在「我的 → 团购券」查看二维码，到店出示给店员核销即可。未使用支持申请退款。'
+  }
+  if (question.includes('人工') || question.includes('微信') || question.includes('电话')) {
+    return '人工客服微信号：DEMO_SUPPORT_01，服务电话：+252 ••• •• 018（每日 09:00–22:00 中文接待，当前为演示信息）。'
+  }
+  return '已收到您的咨询！当前为在线客服演示模式，如需咨询订单、团购券、外卖配送或本地服务商家联系，可直接点击下方快捷问题或留下您的订单号。'
+}
+
+function sendChatMessage(preset?: string) {
+  const text = (preset ?? chatInput.value).trim()
+  if (!text) return
+  chatMessages.value.push({ role: 'user', text, time: nowShortTime() })
+  if (!preset) chatInput.value = ''
+  chatScrollTop.value += 300
+  setTimeout(() => {
+    chatMessages.value.push({
+      role: 'bot',
+      text: buildAutoReply(text),
+      time: nowShortTime(),
+    })
+    chatScrollTop.value += 400
+  }, 260)
 }
 
 function selectAddress(idx: number) {
@@ -352,6 +494,223 @@ function selectAddress(idx: number) {
   font-size: 29rpx;
   line-height: 1.7;
   color: #201E18;
+}
+
+.faq-actions {
+  display: flex;
+  flex-direction: row;
+  gap: 16rpx;
+}
+
+.faq-act-half {
+  flex: 1;
+  text-align: center;
+  padding: 20rpx 0;
+  font-size: 28rpx;
+}
+
+.online-entry {
+  margin-top: 26rpx;
+  padding: 22rpx 24rpx;
+  border-radius: 26rpx;
+  background: linear-gradient(135deg, #FFFDF4 0%, #FFF5CC 100%);
+  border: 1rpx solid rgba(255, 200, 0, 0.28);
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16rpx;
+}
+
+.online-entry-left {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 18rpx;
+}
+
+.online-avatar-wrap {
+  position: relative;
+  width: 78rpx;
+  height: 78rpx;
+  border-radius: 50%;
+  background-color: #FFFFFF;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4rpx 12rpx rgba(84, 67, 16, 0.08);
+}
+
+.online-avatar {
+  width: 62rpx;
+  height: 62rpx;
+}
+
+.online-dot {
+  position: absolute;
+  right: 2rpx;
+  bottom: 2rpx;
+  width: 18rpx;
+  height: 18rpx;
+  border-radius: 50%;
+  background-color: #16B868;
+  border: 3rpx solid #FFFFFF;
+}
+
+.online-title {
+  display: block;
+  font-size: 30rpx;
+  font-weight: 700;
+  color: #191815;
+}
+
+.online-sub {
+  display: block;
+  margin-top: 4rpx;
+  font-size: 22rpx;
+}
+
+.online-go-btn {
+  padding: 14rpx 26rpx;
+  font-size: 25rpx;
+}
+
+.chat-panel {
+  display: flex;
+  flex-direction: column;
+}
+
+.chat-bar {
+  padding-bottom: 16rpx;
+  border-bottom: 1rpx solid #EFEEE7;
+  margin-bottom: 14rpx;
+}
+
+.chat-agent {
+  gap: 10rpx;
+}
+
+.online-dot-inline {
+  width: 14rpx;
+  height: 14rpx;
+  border-radius: 50%;
+  background-color: #16B868;
+}
+
+.chat-agent-name {
+  font-size: 25rpx;
+  font-weight: 600;
+  color: #191815;
+}
+
+.chat-back-faq {
+  font-size: 24rpx;
+  color: #735C14;
+  background-color: #FFF5CC;
+  padding: 6rpx 16rpx;
+  border-radius: 999rpx;
+  font-weight: 600;
+}
+
+.chat-messages {
+  height: 440rpx;
+  padding: 8rpx 4rpx;
+}
+
+.chat-row {
+  display: flex;
+  flex-direction: row;
+  margin-bottom: 18rpx;
+}
+
+.chat-row-bot {
+  justify-content: flex-start;
+}
+
+.chat-row-user {
+  justify-content: flex-end;
+}
+
+.chat-bubble {
+  max-width: 82%;
+  padding: 18rpx 22rpx;
+  border-radius: 24rpx;
+  line-height: 1.55;
+}
+
+.bubble-bot {
+  background-color: #F6F5F0;
+  color: #191815;
+  border-top-left-radius: 8rpx;
+}
+
+.bubble-user {
+  background: linear-gradient(135deg, #FFE54F 0%, #FFD11A 100%);
+  color: #1C1706;
+  border-top-right-radius: 8rpx;
+}
+
+.chat-text {
+  display: block;
+  font-size: 26rpx;
+}
+
+.chat-time {
+  display: block;
+  font-size: 19rpx;
+  color: #8C887D;
+  margin-top: 6rpx;
+  text-align: right;
+}
+
+.chat-quick-scroll {
+  width: 100%;
+  margin: 10rpx 0 14rpx;
+}
+
+.chat-quick-row {
+  display: flex;
+  flex-direction: row;
+  gap: 12rpx;
+}
+
+.chat-quick-pill {
+  flex-shrink: 0;
+  font-size: 22rpx;
+  color: #5B574D;
+  background-color: #F6F5F0;
+  padding: 10rpx 18rpx;
+  border-radius: 999rpx;
+}
+
+.chat-input-bar {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 12rpx;
+}
+
+.chat-input {
+  flex: 1;
+  background-color: #F6F5F0;
+  border-radius: 999rpx;
+  height: 74rpx;
+  padding: 0 26rpx;
+  font-size: 26rpx;
+  color: #191815;
+}
+
+.chat-send-btn {
+  padding: 16rpx 30rpx;
+  font-size: 26rpx;
+}
+
+.chat-demo-tip {
+  display: block;
+  text-align: center;
+  font-size: 21rpx;
+  color: #9A968E;
+  margin-top: 14rpx;
 }
 </style>
 
