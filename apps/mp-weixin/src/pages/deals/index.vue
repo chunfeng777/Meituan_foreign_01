@@ -22,15 +22,15 @@
       <view class="search-bar-btn" @tap="noop">搜索</view>
     </view>
 
-    <!-- 分类筛选 -->
+    <!-- 动态分类筛选（仅展示已入驻团购商家包含的分类，单选切换） -->
     <scroll-view scroll-x class="chips-scroll" :show-scrollbar="false">
       <view class="chips-row">
         <view
-          v-for="(label, idx) in dealKinds"
+          v-for="label in availableCategories"
           :key="label"
           class="btn-pill"
-          :class="{ 'btn-pill-active': dealKind === idx }"
-          @tap="dealKind = idx"
+          :class="{ 'btn-pill-active': activeCategory === label }"
+          @tap="selectedCategory = label"
         >
           {{ label }}
         </view>
@@ -103,34 +103,56 @@ import MainTabBar from '../../components/MainTabBar.vue'
 import NavHeader from '../../components/NavHeader.vue'
 import PricePair from '../../components/PricePair.vue'
 import { navigateToTab } from '../../stores/app'
-import type { CatalogItem } from '../../types/domain'
+import type { CatalogItem, DealCategoryTag } from '../../types/domain'
 
 const term = ref('')
-const dealKind = ref(0)
+const selectedCategory = ref<'全部' | DealCategoryTag>('全部')
 const sortBy = ref(0)
-const dealKinds = ['全部套餐', '双人餐', '多人餐', '饮品']
-const merchants = appApi.getMerchantsSync().slice(0, 3)
 
-function getDealKind(id: number): number {
-  if (id === 14 || id === 16) return 1
-  if (id === 15) return 2
-  return 3
-}
+const allCategoryOptions = appApi.getDealCategoryOptions()
+const dealMerchants = computed(() =>
+  appApi.getMerchantsSync().filter((m) => m.dealItemIds.length > 0),
+)
+
+/** 仅展示已有入驻商家选中的分类（按大众点评标准分类顺序），无商家入驻的分类自动隐藏 */
+const availableCategories = computed<('全部' | DealCategoryTag)[]>(() => {
+  const used = new Set<DealCategoryTag>()
+  for (const merchant of dealMerchants.value) {
+    for (const tag of merchant.dealCategories) {
+      used.add(tag)
+    }
+  }
+  const activeTags = allCategoryOptions.filter((tag) => used.has(tag))
+  return ['全部', ...activeTags]
+})
+
+const activeCategory = computed<'全部' | DealCategoryTag>(() =>
+  availableCategories.value.includes(selectedCategory.value) ? selectedCategory.value : '全部',
+)
 
 const filteredVendors = computed(() => {
   const q = term.value.trim()
-  const list = merchants.slice()
+  const list = dealMerchants.value.slice()
   if (sortBy.value === 1) {
     list.sort((a, b) => a.distanceKm - b.distanceKm)
   }
 
   return list
+    .filter(
+      (merchant) =>
+        activeCategory.value === '全部' || merchant.dealCategories.includes(activeCategory.value),
+    )
     .map((merchant) => {
       const deals = merchant.dealItemIds
         .map((id) => appApi.getItemById(id))
         .filter((x): x is CatalogItem => Boolean(x))
-        .filter((d) => !q || `${d.title}${d.merchantName}${d.subtitle}`.includes(q))
-        .filter((d) => dealKind.value === 0 || getDealKind(d.id) === dealKind.value)
+        .filter(
+          (d) =>
+            !q ||
+            `${d.title}${d.merchantName}${d.subtitle}${merchant.dealCategories.join('')}`.includes(
+              q,
+            ),
+        )
       return { merchant, deals }
     })
     .filter((entry) => entry.deals.length > 0)
@@ -150,7 +172,7 @@ function openDealDetail(id: number) {
 
 function resetFilter() {
   term.value = ''
-  dealKind.value = 0
+  selectedCategory.value = '全部'
   sortBy.value = 0
 }
 
