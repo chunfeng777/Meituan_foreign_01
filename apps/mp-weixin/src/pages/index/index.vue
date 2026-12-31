@@ -79,63 +79,61 @@
       </view>
     </view>
 
-    <!-- 今日团购 + 外卖精选双卡推荐（支持滑动切换） -->
-    <swiper
-      class="duo-swiper"
-      :current="promoSlide"
-      :duration="260"
-      @change="onPromoChange"
-    >
-      <swiper-item v-for="(pair, sIdx) in promoSlides" :key="sIdx">
-        <view class="duo-row">
-          <view class="feature-card" @tap="openItemDetail(pair.deal)">
-            <view class="feature-lead">
-              <text class="feature-lead-title">今日团购</text>
-              <text class="feature-badge feature-badge-orange">到店享</text>
-              <text class="feature-arrow">›</text>
-            </view>
-            <image class="feature-img" :src="pair.deal.image" mode="aspectFill" />
-            <text class="feature-caption">{{ pair.deal.title }}</text>
-            <view class="flex-between">
-              <PricePair
-                :price="pair.deal.price"
-                :original-price="pair.deal.originalPrice"
-                size="sm"
-              />
-              <text class="feature-meta">到店核销</text>
-            </view>
-          </view>
-
-          <view class="feature-card" @tap="openItemDetail(pair.food)">
-            <view class="feature-lead">
-              <text class="feature-lead-title">外卖精选</text>
-              <text class="feature-badge feature-badge-yellow">热门</text>
-              <text class="feature-arrow">›</text>
-            </view>
-            <image class="feature-img" :src="pair.food.image" mode="aspectFill" />
-            <text class="feature-caption">{{ pair.food.title }}</text>
-            <view class="flex-between">
-              <PricePair
-                :price="pair.food.price"
-                :original-price="pair.food.originalPrice"
-                size="sm"
-              />
-              <text class="feature-meta">商家配送</text>
-            </view>
+    <!-- 今日团购（2 个商品静态展示） -->
+    <view class="promo-section-card">
+      <view class="feature-lead" @tap="navigateToTab(1)">
+        <text class="feature-lead-title">今日团购</text>
+        <text class="feature-badge feature-badge-orange">到店享</text>
+        <text class="feature-more">更多 ›</text>
+      </view>
+      <view class="promo-two-grid">
+        <view
+          v-for="item in featuredDeals"
+          :key="item.id"
+          class="promo-item"
+          @tap="openItemDetail(item)"
+        >
+          <image class="feature-img" :src="item.image" mode="aspectFill" />
+          <text class="feature-caption">{{ item.title }}</text>
+          <text class="feature-shop">{{ item.merchantName }}</text>
+          <view class="flex-between">
+            <PricePair
+              :price="item.price"
+              :original-price="item.originalPrice"
+              size="sm"
+            />
+            <text class="feature-meta">到店核销</text>
           </view>
         </view>
-      </swiper-item>
-    </swiper>
+      </view>
+    </view>
 
-    <!-- 双卡短横条指示器 -->
-    <view class="duo-dots">
-      <view
-        v-for="idx in [0, 1, 2]"
-        :key="idx"
-        class="duo-dot-hit"
-        @tap="promoSlide = idx"
-      >
-        <view class="duo-dot" :class="{ 'duo-dot-on': promoSlide === idx }" />
+    <!-- 外卖精选（2 个商品静态展示） -->
+    <view class="promo-section-card">
+      <view class="feature-lead" @tap="navigateToTab(2)">
+        <text class="feature-lead-title">外卖精选</text>
+        <text class="feature-badge feature-badge-yellow">热门</text>
+        <text class="feature-more">更多 ›</text>
+      </view>
+      <view class="promo-two-grid">
+        <view
+          v-for="item in featuredFoods"
+          :key="item.id"
+          class="promo-item"
+          @tap="openItemDetail(item)"
+        >
+          <image class="feature-img" :src="item.image" mode="aspectFill" />
+          <text class="feature-caption">{{ item.title }}</text>
+          <text class="feature-shop">{{ item.merchantName }}</text>
+          <view class="flex-between">
+            <PricePair
+              :price="item.price"
+              :original-price="item.originalPrice"
+              size="sm"
+            />
+            <text class="feature-meta">商家配送</text>
+          </view>
+        </view>
       </view>
     </view>
 
@@ -204,7 +202,6 @@ import type { CatalogItem, SymbolItem } from '../../types/domain'
 const homeTiles = appApi.getHomeTiles()
 const searchKeyword = ref('')
 const tilePage = ref(0)
-const promoSlide = ref(0)
 const feedIndex = ref(0)
 
 const feedTabs = ['推荐', '住房', '二手', '工作', '服务']
@@ -216,14 +213,17 @@ const feedGroups = [
   [5, 7],
 ]
 
-const promoSlides = computed(() => {
-  const dealIds = [14, 16, 15]
-  const foodIds = [8, 9, 13]
-  return dealIds.map((dId, idx) => ({
-    deal: appApi.getItemById(dId)!,
-    food: appApi.getItemById(foodIds[idx])!,
-  }))
-})
+const featuredDeals = computed(() =>
+  [14, 16]
+    .map((id) => appApi.getItemById(id))
+    .filter((x): x is CatalogItem => Boolean(x)),
+)
+
+const featuredFoods = computed(() =>
+  [8, 9]
+    .map((id) => appApi.getItemById(id))
+    .filter((x): x is CatalogItem => Boolean(x)),
+)
 
 const currentFeedItems = computed(() =>
   feedGroups[feedIndex.value]
@@ -247,10 +247,6 @@ function submitSearch() {
 
 function onTileSwiperChange(e: { detail: { current: number } }) {
   tilePage.value = e.detail.current
-}
-
-function onPromoChange(e: { detail: { current: number } }) {
-  promoSlide.value = e.detail.current
 }
 
 function onTileTap(tile: SymbolItem) {
@@ -370,24 +366,24 @@ function openItemDetail(item: CatalogItem) {
   background-color: #FFC600;
 }
 
-/* 今日团购 & 外卖精选双卡 */
-.duo-swiper {
-  height: 360rpx;
+/* 今日团购 & 外卖精选静态双品卡 */
+.promo-section-card {
+  margin: 0 27rpx 20rpx;
+  padding: 22rpx 22rpx 24rpx;
+  background-color: #FFFFFF;
+  border-radius: 36rpx;
+  border: 1rpx solid rgba(36, 29, 9, 0.045);
+  box-shadow: 0 8rpx 26rpx rgba(84, 67, 16, 0.06);
 }
 
-.duo-row {
+.promo-two-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 18rpx;
-  padding: 0 27rpx;
 }
 
-.feature-card {
-  background-color: #FFFFFF;
-  border-radius: 34rpx;
-  border: 1rpx solid rgba(36, 29, 9, 0.05);
-  box-shadow: 0 5rpx 18rpx rgba(87, 74, 23, 0.04);
-  padding: 18rpx;
+.promo-item {
+  min-width: 0;
   display: flex;
   flex-direction: column;
 }
@@ -396,22 +392,22 @@ function openItemDetail(item: CatalogItem) {
   display: flex;
   flex-direction: row;
   align-items: center;
-  gap: 8rpx;
-  margin-bottom: 14rpx;
+  gap: 10rpx;
+  margin-bottom: 16rpx;
 }
 
 .feature-lead-title {
-  font-size: 28rpx;
+  font-size: 31rpx;
   font-weight: 700;
-  color: #201E18;
+  color: #191815;
 }
 
 .feature-badge {
-  font-size: 19rpx;
+  font-size: 20rpx;
   line-height: 1.5;
-  padding: 0 10rpx;
+  padding: 2rpx 12rpx;
   border-radius: 10rpx;
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .feature-badge-orange {
@@ -424,25 +420,34 @@ function openItemDetail(item: CatalogItem) {
   color: #6B4D00;
 }
 
-.feature-arrow {
+.feature-more {
   margin-left: auto;
-  color: #998E77;
-  font-size: 32rpx;
-  line-height: 1;
+  color: #8C887D;
+  font-size: 24rpx;
+  font-weight: 500;
 }
 
 .feature-img {
   width: 100%;
-  height: 186rpx;
-  border-radius: 20rpx;
+  height: 192rpx;
+  border-radius: 22rpx;
   background-color: #F3F2EC;
 }
 
 .feature-caption {
   font-size: 27rpx;
   font-weight: 700;
-  color: #201E18;
-  margin: 12rpx 0 6rpx;
+  color: #191815;
+  margin: 12rpx 0 4rpx;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.feature-shop {
+  font-size: 22rpx;
+  color: #8C887D;
+  margin-bottom: 8rpx;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -452,30 +457,6 @@ function openItemDetail(item: CatalogItem) {
   font-size: 21rpx;
   color: #918C80;
   white-space: nowrap;
-}
-
-.duo-dots {
-  display: flex;
-  flex-direction: row;
-  justify-content: center;
-  align-items: center;
-  height: 36rpx;
-}
-
-.duo-dot-hit {
-  padding: 10rpx 4rpx;
-}
-
-.duo-dot {
-  width: 14rpx;
-  height: 6rpx;
-  border-radius: 999rpx;
-  background-color: #E5E4DF;
-}
-
-.duo-dot-on {
-  width: 32rpx;
-  background-color: #FFC600;
 }
 
 /* 本地服务推荐筛选条 */
