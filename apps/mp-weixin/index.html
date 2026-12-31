@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta
       name="viewport"
-      content="width=device-width, user-scalable=no, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, viewport-fit=cover"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover"
     />
     <title>索马里华人生活圈</title>
     <link rel="preconnect" href="https://fonts.loli.net" />
@@ -13,6 +13,49 @@
       href="https://fonts.loli.net/css2?family=Noto+Sans+SC:wght@400;500;700;900&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
       rel="stylesheet"
     />
+    <style>
+      html,
+      body {
+        width: 100%;
+        max-width: 100%;
+        overflow-x: hidden;
+        overscroll-behavior-x: none;
+        touch-action: manipulation;
+        -webkit-text-size-adjust: 100%;
+        -ms-text-size-adjust: 100%;
+      }
+    </style>
+    <script>
+      ;(function () {
+        // 禁止 iOS Safari / 微信内置浏览器双指捏合缩放
+        var blockGesture = function (e) {
+          e.preventDefault()
+        }
+        document.addEventListener('gesturestart', blockGesture, { passive: false })
+        document.addEventListener('gesturechange', blockGesture, { passive: false })
+        document.addEventListener('gestureend', blockGesture, { passive: false })
+
+        document.addEventListener(
+          'touchstart',
+          function (e) {
+            if (e.touches && e.touches.length > 1) {
+              e.preventDefault()
+            }
+          },
+          { passive: false }
+        )
+
+        document.addEventListener(
+          'touchmove',
+          function (e) {
+            if (e.touches && e.touches.length > 1) {
+              e.preventDefault()
+            }
+          },
+          { passive: false }
+        )
+      })()
+    </script>
   </head>
   <body>
     <div id="app"></div>

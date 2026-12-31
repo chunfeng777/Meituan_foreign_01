@@ -10,8 +10,20 @@ page {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
+  -webkit-text-size-adjust: 100%;
+  overflow-x: hidden;
+  overscroll-behavior-x: none;
+  touch-action: manipulation;
   box-sizing: border-box;
 }
+
+/* 防止 iOS 聚焦输入框时自动放大页面 */
+/* #ifdef H5 */
+input,
+textarea {
+  font-size: 16px;
+}
+/* #endif */
 
 view,
 text,
