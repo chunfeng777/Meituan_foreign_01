@@ -3,6 +3,7 @@ import type {
   DealCategoryTag,
   DealCourse,
   DishSpecGroup,
+  FoodCategory,
   MarketCategory,
   MerchantInfo,
   PharmacyMed,
@@ -267,6 +268,21 @@ export const MARKET_CATEGORIES: MarketCategory[] = AISLE_NAMES.map((name, idx) =
   icon: `/static/images/mart-cat-${idx}.jpg`,
   itemIds: AISLE_STOCKS[idx],
 }))
+
+/** 美食外卖分类清单（参考淘宝闪购横向图标分类，后续可由后台动态配置） */
+export const FOOD_CATEGORIES: FoodCategory[] = [
+  { id: 0, name: '全部', icon: '/static/icons/fc-all.svg' },
+  { id: 1, name: '奶茶咖啡', icon: '/static/icons/fc-tea.svg', dishIds: [11] },
+  { id: 2, name: '解馋小吃', icon: '/static/icons/fc-snack.svg', dishIds: [10, 18, 20] },
+  { id: 3, name: '便当简餐', icon: '/static/icons/fc-bento.svg', dishIds: [9, 12, 13] },
+  { id: 4, name: '汉堡披萨', icon: '/static/icons/fc-pizza.svg', dishIds: [] },
+  { id: 5, name: '粥食点心', icon: '/static/icons/fc-porridge.svg', dishIds: [10, 8] },
+  { id: 6, name: '米粉汤面', icon: '/static/icons/fc-noodle.svg', dishIds: [8, 12] },
+  { id: 7, name: '全球美食', icon: '/static/icons/fc-global.svg', dishIds: [] },
+  { id: 8, name: '龙虾烧烤', icon: '/static/icons/fc-bbq.svg', dishIds: [18, 20] },
+  { id: 9, name: '沙拉轻食', icon: '/static/icons/fc-salad.svg', dishIds: [20] },
+  { id: 10, name: '地方菜系', icon: '/static/icons/fc-local.svg', dishIds: [8, 9, 13, 19, 21] },
+]
 
 function calcOriginalPrice(id: number, price: number, explicit?: number): number {
   if (explicit !== undefined) return explicit

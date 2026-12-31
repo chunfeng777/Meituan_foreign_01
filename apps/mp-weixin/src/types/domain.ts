@@ -123,6 +123,14 @@ export interface MarketCategory {
   itemIds: number[]
 }
 
+export interface FoodCategory {
+  id: number
+  name: string
+  icon: string
+  /** 归属该分类的菜品 ID（空数组表示“全部”或暂无演示上架） */
+  dishIds?: number[]
+}
+
 export interface PharmacyStore {
   id: number
   name: string

@@ -5,6 +5,7 @@ import {
   DEAL_CATEGORY_OPTIONS,
   DEAL_COURSES,
   DEAL_RULES,
+  FOOD_CATEGORIES,
   FOOD_UTENSILS,
   getDishSpecGroups,
   HOME_TILE_PAGE_1,
@@ -26,6 +27,7 @@ import type {
   DealCategoryTag,
   DealCourse,
   DishSpecGroup,
+  FoodCategory,
   MarketCategory,
   MerchantInfo,
   PharmacyMed,
@@ -103,6 +105,10 @@ export const appApi = {
 
   getMarketCategoriesSync(): MarketCategory[] {
     return MARKET_CATEGORIES
+  },
+
+  getFoodCategoriesSync(): FoodCategory[] {
+    return FOOD_CATEGORIES
   },
 
   getPharmacyStoresSync(): PharmacyStore[] {

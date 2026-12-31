@@ -65,20 +65,32 @@
           </view>
         </view>
 
-        <!-- 分类胶囊 -->
-        <scroll-view scroll-x class="chips-scroll" :show-scrollbar="false">
-          <view class="chips-row">
-            <view
-              v-for="(label, idx) in foodKinds"
-              :key="label"
-              class="btn-pill"
-              :class="{ 'btn-pill-active': foodKind === idx }"
-              @tap="foodKind = idx"
-            >
-              {{ label }}
+        <!-- 淘宝闪购风横向图标分类栏 + 右侧固定全部分类展开按钮 -->
+        <view class="fcat-strip">
+          <scroll-view
+            scroll-x
+            class="fcat-scroll"
+            :scroll-into-view="'fcat-' + foodKind"
+            :show-scrollbar="false"
+          >
+            <view class="fcat-row">
+              <view
+                v-for="cat in foodCategories"
+                :id="'fcat-' + cat.id"
+                :key="cat.id"
+                class="fcat-pill"
+                :class="{ 'fcat-pill-on': foodKind === cat.id }"
+                @tap="selectFoodKind(cat.id)"
+              >
+                <image class="fcat-ic" :src="cat.icon" mode="aspectFit" />
+                <text class="fcat-name">{{ cat.name }}</text>
+              </view>
             </view>
+          </scroll-view>
+          <view class="fcat-more-btn" @tap="showFoodCatsSheet = true">
+            <image class="fcat-more-ic" src="/static/icons/ic-cat-more.svg" mode="aspectFit" />
           </view>
-        </scroll-view>
+        </view>
 
         <!-- 排序条 -->
         <view class="sort-row">
@@ -178,6 +190,26 @@
     />
     <MainTabBar v-else :current="2" />
 
+    <!-- 美食外卖全部分类半屏面板 -->
+    <HalfSheet
+      :visible="showFoodCatsSheet"
+      title="全部美食分类"
+      @close="showFoodCatsSheet = false"
+    >
+      <view class="fcat-sheet-grid">
+        <view
+          v-for="cat in foodCategories"
+          :key="cat.id"
+          class="fcat-sheet-item"
+          :class="{ 'fcat-sheet-item-on': foodKind === cat.id }"
+          @tap="selectFoodKind(cat.id)"
+        >
+          <image class="fcat-sheet-ic" :src="cat.icon" mode="aspectFit" />
+          <text class="fcat-sheet-name">{{ cat.name }}</text>
+        </view>
+      </view>
+    </HalfSheet>
+
     <GlobalSheets />
   </view>
 </template>
@@ -186,6 +218,7 @@
 import { computed, ref } from 'vue'
 import { appApi } from '../../api'
 import GlobalSheets from '../../components/GlobalSheets.vue'
+import HalfSheet from '../../components/HalfSheet.vue'
 import MainTabBar from '../../components/MainTabBar.vue'
 import MarketCartView from '../../components/MarketCartView.vue'
 import MarketCategoryView from '../../components/MarketCategoryView.vue'
@@ -201,23 +234,24 @@ import type { CatalogItem } from '../../types/domain'
 const foodTerm = ref('')
 const foodKind = ref(0)
 const foodSort = ref(0)
+const showFoodCatsSheet = ref(false)
 const marketSearchTerm = ref('')
 const channelAnimKey = ref(0)
 const slideDir = ref<'left' | 'right'>('right')
 
-const foodKinds = ['全部', '便当主食', '特色小吃', '饮品']
+const foodCategories = appApi.getFoodCategoriesSync()
 const merchants = appApi.getMerchantsSync().slice(0, 3)
 
 const marketCartCount = computed(() => getMerchantBasketCount(3))
 
-function dishKind(id: number): number {
-  if ([8, 9, 12, 13].includes(id)) return 1
-  if (id === 11) return 3
-  return 2
+function selectFoodKind(id: number) {
+  foodKind.value = id
+  showFoodCatsSheet.value = false
 }
 
 const filteredVendors = computed(() => {
   const q = foodTerm.value.trim()
+  const activeCat = foodCategories.find((c) => c.id === foodKind.value)
   const list = merchants.slice()
   if (foodSort.value === 1) {
     list.sort((a, b) => a.distanceKm - b.distanceKm)
@@ -231,7 +265,10 @@ const filteredVendors = computed(() => {
         .map((id) => appApi.getItemById(id))
         .filter((x): x is CatalogItem => Boolean(x))
         .filter((d) => !q || `${d.title}${d.merchantName}${d.subtitle}`.includes(q))
-        .filter((d) => foodKind.value === 0 || dishKind(d.id) === foodKind.value)
+        .filter((d) => {
+          if (foodKind.value === 0) return true
+          return Boolean(activeCat?.dishIds?.includes(d.id))
+        })
       return { merchant, dishes }
     })
     .filter((entry) => entry.dishes.length > 0)
@@ -401,15 +438,122 @@ function noop() {
   margin-bottom: 0;
 }
 
-.chips-scroll {
-  padding: 16rpx 24rpx 6rpx;
-  width: 100%;
-}
-
-.chips-row {
+/* 淘宝闪购风横向图标分类栏 */
+.fcat-strip {
   display: flex;
   flex-direction: row;
+  align-items: center;
+  padding: 14rpx 20rpx 6rpx 24rpx;
+  gap: 10rpx;
+}
+
+.fcat-scroll {
+  flex: 1;
+  min-width: 0;
+}
+
+.fcat-row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 14rpx;
+  padding-right: 12rpx;
+}
+
+.fcat-pill {
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8rpx;
+  flex-shrink: 0;
+  background-color: #FFFFFF;
+  border: 2rpx solid transparent;
+  border-radius: 18rpx;
+  padding: 10rpx 18rpx;
+  box-shadow: 0 3rpx 10rpx rgba(36, 29, 9, 0.04);
+  transition: all 0.16s ease;
+}
+
+.fcat-pill-on {
+  background-color: #FFF7E0;
+  border-color: #FFB800;
+  box-shadow: 0 4rpx 12rpx rgba(255, 184, 0, 0.18);
+}
+
+.fcat-ic {
+  width: 34rpx;
+  height: 34rpx;
+  flex-shrink: 0;
+}
+
+.fcat-name {
+  font-size: 25rpx;
+  font-weight: 600;
+  color: #36332C;
+  white-space: nowrap;
+}
+
+.fcat-pill-on .fcat-name {
+  color: #D94E0F;
+  font-weight: 700;
+}
+
+.fcat-more-btn {
+  width: 64rpx;
+  height: 60rpx;
+  flex-shrink: 0;
+  border-radius: 16rpx;
+  background-color: rgba(255, 255, 255, 0.85);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: -6rpx 0 12rpx rgba(255, 236, 122, 0.35);
+}
+
+.fcat-more-ic {
+  width: 34rpx;
+  height: 34rpx;
+}
+
+.fcat-sheet-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
   gap: 16rpx;
+  padding: 8rpx 0 16rpx;
+}
+
+.fcat-sheet-item {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 10rpx;
+  background-color: #F7F7F3;
+  border: 2rpx solid transparent;
+  border-radius: 18rpx;
+  padding: 18rpx 12rpx;
+}
+
+.fcat-sheet-item-on {
+  background-color: #FFF7E0;
+  border-color: #FFB800;
+}
+
+.fcat-sheet-ic {
+  width: 36rpx;
+  height: 36rpx;
+  flex-shrink: 0;
+}
+
+.fcat-sheet-name {
+  font-size: 25rpx;
+  font-weight: 600;
+  color: #191815;
+}
+
+.fcat-sheet-item-on .fcat-sheet-name {
+  color: #D94E0F;
+  font-weight: 700;
 }
 
 .sort-row {
