@@ -87,8 +87,8 @@
         <text class="sheet-opt-arrow">›</text>
       </view>
 
-      <!-- 在线客服入口卡片 -->
-      <view class="online-entry" @tap="openOnlineChat">
+      <!-- 在线客服入口卡片（预留跳转微信服务号实时对话） -->
+      <view class="online-entry" @tap="handleOnlineServiceTap">
         <view class="online-entry-left">
           <view class="online-avatar-wrap">
             <image class="online-avatar" src="/static/images/camel.png" mode="aspectFit" />
@@ -96,10 +96,23 @@
           </view>
           <view>
             <text class="online-title">在线客服</text>
-            <text class="sub-text online-sub">中文专席在线 · 09:00–22:00</text>
+            <text class="sub-text online-sub">跳转微信服务号 · 与平台客服实时对话</text>
           </view>
         </view>
-        <view class="btn-primary online-go-btn">立即咨询</view>
+        <!-- #ifdef MP-WEIXIN -->
+        <button
+          v-if="!csConfig?.enabled"
+          class="btn-primary online-go-btn"
+          open-type="contact"
+          @tap.stop="noop"
+        >
+          立即对话
+        </button>
+        <view v-else class="btn-primary online-go-btn">立即对话</view>
+        <!-- #endif -->
+        <!-- #ifndef MP-WEIXIN -->
+        <view class="btn-primary online-go-btn">立即对话</view>
+        <!-- #endif -->
       </view>
     </view>
 
@@ -110,8 +123,25 @@
       </view>
       <view class="faq-actions">
         <view class="btn-plain faq-act-half" @tap="appStore.supportFaqIndex = -1">其他问题</view>
-        <view class="btn-primary faq-act-half" @tap="openOnlineChat">联系在线客服</view>
+        <view class="btn-primary faq-act-half" @tap="handleOnlineServiceTap">跳转在线客服</view>
       </view>
+    </view>
+
+    <!-- 微信服务号跳转预留确认页 -->
+    <view v-else-if="supportMode === 'wx-bridge'" class="wx-bridge-panel">
+      <view class="wx-bridge-card">
+        <view class="wx-bridge-badge">微信服务号实时对话 · 预留接口</view>
+        <text class="wx-bridge-name">{{ csConfig?.serviceAccountName || '索马里兰华人生活圈服务号' }}</text>
+        <text class="sub-text wx-bridge-desc">
+          正式上线后，点击将通过接口自动拉起微信服务号 / 微信客服会话，与平台中文客服进行实时一对一沟通。
+        </text>
+        <view class="wx-bridge-meta">
+          <text class="wx-meta-row">预留接口：GET /app/customer-service/config</text>
+          <text class="wx-meta-row">接入方式：小程序 wx.openCustomerServiceChat / 服务号会话链接</text>
+        </view>
+      </view>
+      <view class="btn-primary btn-wide" @tap="openOnlineChat">进入模拟对话体验</view>
+      <view class="btn-plain btn-wide wx-bridge-back" @tap="supportMode = 'faq'">返回常见问题</view>
     </view>
 
     <!-- 在线客服对话界面 -->
@@ -210,7 +240,7 @@ import {
   navigateToMarketHome,
   navigateToTab,
 } from '../stores/app'
-import type { SymbolItem } from '../types/domain'
+import type { CustomerServiceConfig, SymbolItem } from '../types/domain'
 import HalfSheet from './HalfSheet.vue'
 import QrCodeBox from './QrCodeBox.vue'
 import SymbolBadge from './SymbolBadge.vue'
@@ -220,7 +250,8 @@ const faqs = appApi.getSupportFaqs()
 const addresses = appApi.getAddresses()
 
 const contactSubView = ref<number | null>(null)
-const supportMode = ref<'faq' | 'chat'>('faq')
+const supportMode = ref<'faq' | 'wx-bridge' | 'chat'>('faq')
+const csConfig = ref<CustomerServiceConfig | null>(null)
 const chatInput = ref('')
 const chatScrollTop = ref(0)
 
@@ -306,6 +337,69 @@ function closeSupport() {
   appStore.showSupportSheet = false
   appStore.supportFaqIndex = -1
   supportMode.value = 'faq'
+}
+
+function noop() {
+  // prevent bubbling
+}
+
+/**
+ * 在线客服统一跳转入口：
+ * 1. 先向预留接口 fetchCustomerServiceConfig() 拉取服务号/微信客服配置；
+ * 2. 小程序端若已配置 wxKfUrl + wxCorpId，则原生调用 wx.openCustomerServiceChat 实时对话；
+ * 3. H5 端若已配置 officialAccountUrl，则直接跳转微信服务号对话链接；
+ * 4. 未对接真实服务号时，展示预留接口说明并可进入模拟对话体验。
+ */
+async function handleOnlineServiceTap() {
+  try {
+    const cfg = await appApi.fetchCustomerServiceConfig()
+    csConfig.value = cfg
+
+    // #ifdef MP-WEIXIN
+    if (cfg.wxKfUrl && cfg.wxCorpId) {
+      const wxApi = (
+        globalThis as unknown as {
+          wx?: {
+            openCustomerServiceChat?: (opts: {
+              extInfo: { url: string }
+              corpId: string
+              fail?: () => void
+            }) => void
+          }
+        }
+      ).wx
+      if (wxApi?.openCustomerServiceChat) {
+        wxApi.openCustomerServiceChat({
+          extInfo: { url: cfg.wxKfUrl },
+          corpId: cfg.wxCorpId,
+          fail: () => {
+            supportMode.value = 'wx-bridge'
+          },
+        })
+        return
+      }
+    }
+    // #endif
+
+    // #ifdef H5
+    if (cfg.officialAccountUrl) {
+      uni.navigateTo({
+        url: cfg.officialAccountUrl,
+        fail: () => {
+          uni.setClipboardData({
+            data: cfg.officialAccountUrl,
+            success: () => uni.showToast({ title: '已复制微信服务号链接', icon: 'none' }),
+          })
+        },
+      })
+      return
+    }
+    // #endif
+
+    supportMode.value = 'wx-bridge'
+  } catch {
+    supportMode.value = 'wx-bridge'
+  }
 }
 
 function openOnlineChat() {
@@ -711,6 +805,61 @@ function selectAddress(idx: number) {
   font-size: 21rpx;
   color: #9A968E;
   margin-top: 14rpx;
+}
+
+.wx-bridge-panel {
+  padding-top: 6rpx;
+}
+
+.wx-bridge-card {
+  background: linear-gradient(150deg, #FFFDF4 0%, #F7F6F0 100%);
+  border: 1rpx solid rgba(36, 29, 9, 0.06);
+  border-radius: 26rpx;
+  padding: 28rpx;
+  margin-bottom: 24rpx;
+}
+
+.wx-bridge-badge {
+  display: inline-block;
+  background-color: #E7F9F0;
+  color: #098A4E;
+  font-size: 21rpx;
+  font-weight: 700;
+  padding: 6rpx 16rpx;
+  border-radius: 999rpx;
+  margin-bottom: 14rpx;
+}
+
+.wx-bridge-name {
+  display: block;
+  font-size: 32rpx;
+  font-weight: 700;
+  color: #191815;
+  margin-bottom: 10rpx;
+}
+
+.wx-bridge-desc {
+  display: block;
+  line-height: 1.65;
+  margin-bottom: 18rpx;
+}
+
+.wx-bridge-meta {
+  background-color: #FFFFFF;
+  border-radius: 16rpx;
+  padding: 14rpx 18rpx;
+}
+
+.wx-meta-row {
+  display: block;
+  font-size: 21rpx;
+  color: #736F64;
+  line-height: 1.65;
+}
+
+.wx-bridge-back {
+  margin-top: 14rpx;
+  text-align: center;
 }
 </style>
 

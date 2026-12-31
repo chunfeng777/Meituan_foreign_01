@@ -2,6 +2,7 @@
 import {
   ADDRESSES,
   CATALOG_ITEMS,
+  DEAL_CATEGORY_OPTIONS,
   DEAL_COURSES,
   DEAL_RULES,
   FOOD_UTENSILS,
@@ -21,6 +22,8 @@ import {
 } from '../mock/catalog'
 import type {
   CatalogItem,
+  CustomerServiceConfig,
+  DealCategoryTag,
   DealCourse,
   DishSpecGroup,
   MarketCategory,
@@ -110,6 +113,10 @@ export const appApi = {
     return PHARMACY_MEDS
   },
 
+  getDealCategoryOptions(): readonly DealCategoryTag[] {
+    return DEAL_CATEGORY_OPTIONS
+  },
+
   getDealCourses(dealId: number): DealCourse[] {
     return DEAL_COURSES[dealId] || []
   },
@@ -136,6 +143,27 @@ export const appApi = {
 
   getSupportFaqs(): { q: string; a: string }[] {
     return SUPPORT_FAQS
+  },
+
+  /**
+   * 预留接口：获取微信服务号 / 微信客服实时对话跳转配置
+   * 后续接入真实后端时返回 GET /app/customer-service/config 的下发配置
+   */
+  async fetchCustomerServiceConfig(): Promise<CustomerServiceConfig> {
+    if (API_CONFIG.useMock) {
+      const officialAccountUrl =
+        (import.meta.env.VITE_WX_OFFICIAL_ACCOUNT_URL as string | undefined) || ''
+      const wxKfUrl = (import.meta.env.VITE_WX_KF_URL as string | undefined) || ''
+      const wxCorpId = (import.meta.env.VITE_WX_CORP_ID as string | undefined) || ''
+      return {
+        serviceAccountName: '索马里兰华人生活圈服务号',
+        officialAccountUrl,
+        wxKfUrl,
+        wxCorpId,
+        enabled: Boolean(officialAccountUrl || (wxKfUrl && wxCorpId)),
+      }
+    }
+    return httpRequest<CustomerServiceConfig>({ url: '/app/customer-service/config' })
   },
 
   getHomeTiles(): {

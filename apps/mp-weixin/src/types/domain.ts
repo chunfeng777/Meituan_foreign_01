@@ -44,6 +44,48 @@ export interface CatalogItem {
   isLocalService: boolean
 }
 
+/** 大众点评美食团购分类标准字典（商家可多选，前端仅展示已有入驻商家的分类） */
+export type DealCategoryTag =
+  | '小吃快餐'
+  | '粤菜'
+  | '自助餐'
+  | '面包蛋糕甜品'
+  | '咖啡'
+  | '日式料理'
+  | '火锅'
+  | '西餐'
+  | '小龙虾'
+  | '鱼鲜海鲜'
+  | '烧烤烤串'
+  | '韩式料理'
+  | '川菜'
+  | '饮品'
+  | '水果生鲜'
+  | '粥粉面'
+  | '地方菜系'
+  | '面馆'
+  | '食品滋补'
+  | '湘菜'
+  | '特色菜'
+  | '烤肉'
+  | '螺蛳粉'
+  | '私房菜'
+  | '茶餐厅'
+  | '东北菜'
+  | '早茶'
+  | '家常菜'
+  | '北京菜'
+  | '农家菜'
+  | '东南亚菜'
+  | '新疆菜'
+  | '江浙菜'
+  | '素食'
+  | '创意菜'
+  | '非洲菜'
+  | '中东菜'
+  | '其他美食'
+  | '西北民间菜'
+
 export interface MerchantInfo {
   id: number
   name: string
@@ -55,6 +97,8 @@ export interface MerchantInfo {
   zoneId: number
   zoneName: string
   cuisineTag: string
+  /** 商家在团购频道选择的分类标签（支持单选或多选） */
+  dealCategories: DealCategoryTag[]
   openHours: string
   coverImage: string
   foodItemIds: number[]
@@ -154,4 +198,18 @@ export interface OrderRecord {
 export interface HomeFeedSection {
   title: string
   itemIds: number[]
+}
+
+/** 在线客服（微信服务号 / 微信客服）预留配置，由后端下发 */
+export interface CustomerServiceConfig {
+  /** 服务号展示名称 */
+  serviceAccountName: string
+  /** 微信服务号会话/主页跳转地址（H5 / 公众号菜单跳转，后端下发） */
+  officialAccountUrl: string
+  /** 微信小程序 wx.openCustomerServiceChat 客服链接（后端下发） */
+  wxKfUrl: string
+  /** 微信客服关联企业 ID（后端下发，非密钥） */
+  wxCorpId: string
+  /** 是否已配置真实线上跳转 */
+  enabled: boolean
 }

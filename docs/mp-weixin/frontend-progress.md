@@ -85,7 +85,7 @@
 5. **超市便利**：`GET /market/home`、`GET /market/categories`、`GET /market/products`、`GET /market/products/{id}`、`POST /market/orders`
 6. **到店团购与券**：`GET /deals/merchants`、`GET /deals/{id}`、`POST /deals/orders`、`GET /coupons`、`GET /coupons/{code}`
 7. **药房配送**：`GET /pharmacies`、`GET /pharmacies/{id}`、`POST /pharmacy/orders`
-8. **用户与订单**：`POST /auth/wx-login`、`GET /orders`、`GET /orders/{id}`、`GET /addresses`、`POST /addresses`
+8. **用户、订单与在线客服**：`POST /auth/wx-login`、`GET /orders`、`GET /orders/{id}`、`GET /addresses`、`POST /addresses`、`GET /app/customer-service/config`（下发微信服务号/微信客服实时对话跳转配置 `serviceAccountName`、`officialAccountUrl`、`wxKfUrl`、`wxCorpId`）
 
 ## 5. 包体积与校验结果
 
