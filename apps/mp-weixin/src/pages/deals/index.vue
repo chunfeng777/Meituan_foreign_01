@@ -1,5 +1,5 @@
 <template>
-  <view class="lemon-hero-bg">
+  <view class="lemon-hero-bg deals-page">
     <NavHeader :show-region="true" :show-help="true" :custom-back="true" @back="navigateToTab(0)" />
 
     <view class="section-bar deals-head">
@@ -22,32 +22,59 @@
       <view class="search-bar-btn" @tap="noop">搜索</view>
     </view>
 
-    <!-- 动态分类筛选（仅展示已入驻团购商家包含的分类，单选切换） -->
-    <scroll-view scroll-x class="chips-scroll" :show-scrollbar="false">
-      <view class="chips-row">
+    <!-- 分类下拉 + 排序栏（不平铺） -->
+    <view class="filter-anchor">
+      <view class="sort-bar">
         <view
-          v-for="label in availableCategories"
-          :key="label"
-          class="btn-pill"
-          :class="{ 'btn-pill-active': activeCategory === label }"
-          @tap="selectedCategory = label"
+          class="cat-trigger"
+          :class="{ 'cat-trigger-active': activeCategory !== '全部' || dropdownOpen }"
+          @tap="dropdownOpen = !dropdownOpen"
         >
-          {{ label }}
+          <text class="cat-trigger-text">{{ activeCategory === '全部' ? '全部分类' : activeCategory }}</text>
+          <text class="cat-trigger-arrow">{{ dropdownOpen ? '▴' : '▾' }}</text>
+        </view>
+
+        <view class="sort-group">
+          <text
+            v-for="(label, idx) in ['综合推荐', '距离最近']"
+            :key="label"
+            class="sort-btn"
+            :class="{ 'sort-btn-sel': sortBy === idx }"
+            @tap="onSelectSort(idx)"
+          >
+            {{ label }}
+          </text>
         </view>
       </view>
-    </scroll-view>
 
-    <!-- 排序 -->
-    <view class="sort-row">
-      <text
-        v-for="(label, idx) in ['综合推荐', '距离最近']"
-        :key="label"
-        class="sort-btn"
-        :class="{ 'sort-btn-sel': sortBy === idx }"
-        @tap="sortBy = idx"
-      >
-        {{ label }}
-      </text>
+      <!-- 下拉遮罩与分类面板（仅展示已入驻商家拥有的分类） -->
+      <view v-if="dropdownOpen" class="dropdown-backdrop" @tap="dropdownOpen = false" />
+      <view v-if="dropdownOpen" class="dropdown-panel" @tap.stop="noop">
+        <view class="flex-between dropdown-head">
+          <text class="dropdown-title">美食分类</text>
+          <text class="dropdown-sub">已入驻 {{ availableCategories.length - 1 }} 个分类</text>
+        </view>
+        <scroll-view scroll-y class="dropdown-list">
+          <view
+            v-for="label in availableCategories"
+            :key="label"
+            class="dropdown-item"
+            :class="{ 'dropdown-item-on': activeCategory === label }"
+            @tap="onSelectCategory(label)"
+          >
+            <text class="dropdown-item-label">{{ label }}</text>
+            <view class="flex-row dropdown-item-right">
+              <text class="dropdown-item-count">{{ getCategoryMerchantCount(label) }} 家</text>
+              <image
+                v-if="activeCategory === label"
+                class="dropdown-check"
+                src="/static/icons/ic-check.svg"
+                mode="aspectFit"
+              />
+            </view>
+          </view>
+        </scroll-view>
+      </view>
     </view>
 
     <!-- 店铺优先 + 店铺下团购商品 -->
@@ -108,6 +135,7 @@ import type { CatalogItem, DealCategoryTag } from '../../types/domain'
 const term = ref('')
 const selectedCategory = ref<'全部' | DealCategoryTag>('全部')
 const sortBy = ref(0)
+const dropdownOpen = ref(false)
 
 const allCategoryOptions = appApi.getDealCategoryOptions()
 const dealMerchants = computed(() =>
@@ -129,6 +157,11 @@ const availableCategories = computed<('全部' | DealCategoryTag)[]>(() => {
 const activeCategory = computed<'全部' | DealCategoryTag>(() =>
   availableCategories.value.includes(selectedCategory.value) ? selectedCategory.value : '全部',
 )
+
+function getCategoryMerchantCount(label: '全部' | DealCategoryTag): number {
+  if (label === '全部') return dealMerchants.value.length
+  return dealMerchants.value.filter((m) => m.dealCategories.includes(label)).length
+}
 
 const filteredVendors = computed(() => {
   const q = term.value.trim()
@@ -158,6 +191,16 @@ const filteredVendors = computed(() => {
     .filter((entry) => entry.deals.length > 0)
 })
 
+function onSelectCategory(label: '全部' | DealCategoryTag) {
+  selectedCategory.value = label
+  dropdownOpen.value = false
+}
+
+function onSelectSort(idx: number) {
+  sortBy.value = idx
+  dropdownOpen.value = false
+}
+
 function openCoupons() {
   uni.navigateTo({ url: '/subpackages/deals/coupons/index' })
 }
@@ -174,6 +217,7 @@ function resetFilter() {
   term.value = ''
   selectedCategory.value = '全部'
   sortBy.value = 0
+  dropdownOpen.value = false
 }
 
 function noop() {
@@ -182,14 +226,19 @@ function noop() {
 </script>
 
 <style scoped>
+.deals-page {
+  position: relative;
+}
+
 .deals-head {
   padding-top: 8rpx;
 }
 
 .deals-h1 {
   font-size: 44rpx;
-  font-weight: 700;
-  color: #201E18;
+  font-weight: 800;
+  color: #191815;
+  letter-spacing: -1rpx;
 }
 
 .deals-coupons-link {
@@ -198,30 +247,155 @@ function noop() {
   font-weight: 600;
 }
 
-.chips-scroll {
-  padding: 6rpx 24rpx;
-  width: 100%;
+/* 分类下拉 + 排序栏 */
+.filter-anchor {
+  position: relative;
+  z-index: 30;
 }
 
-.chips-row {
-  display: flex;
-  flex-direction: row;
-  gap: 16rpx;
-}
-
-.sort-row {
+.sort-bar {
   display: flex;
   flex-direction: row;
   align-items: center;
-  gap: 44rpx;
-  padding: 16rpx 30rpx;
+  justify-content: space-between;
+  padding: 6rpx 27rpx 18rpx;
+}
+
+.cat-trigger {
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8rpx;
+  background-color: #FFFFFF;
+  color: #201E18;
   font-size: 26rpx;
-  color: #777777;
+  font-weight: 600;
+  padding: 12rpx 24rpx;
+  border-radius: 999rpx;
+  box-shadow: 0 4rpx 12rpx rgba(84, 67, 16, 0.06);
+}
+
+.cat-trigger-active {
+  background-color: #1B1914;
+  color: #FFE047;
+  font-weight: 700;
+}
+
+.cat-trigger-arrow {
+  font-size: 22rpx;
+  line-height: 1;
+}
+
+.sort-group {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 36rpx;
+  font-size: 26rpx;
+  color: #777368;
 }
 
 .sort-btn-sel {
-  color: #201E18;
+  color: #191815;
   font-weight: 700;
+}
+
+/* 下拉菜单与遮罩 */
+.dropdown-backdrop {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  z-index: 25;
+  background-color: rgba(25, 24, 21, 0.32);
+}
+
+.dropdown-panel {
+  position: absolute;
+  left: 27rpx;
+  right: 27rpx;
+  top: 76rpx;
+  z-index: 35;
+  background-color: #FFFFFF;
+  border-radius: 28rpx;
+  box-shadow: 0 16rpx 40rpx rgba(25, 24, 21, 0.16);
+  border: 1rpx solid rgba(36, 29, 9, 0.06);
+  overflow: hidden;
+  animation: dropIn 0.18s ease-out;
+}
+
+@keyframes dropIn {
+  from {
+    opacity: 0;
+    transform: translateY(-10rpx);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.dropdown-head {
+  padding: 22rpx 28rpx 16rpx;
+  border-bottom: 1rpx solid #F3F2EC;
+}
+
+.dropdown-title {
+  font-size: 26rpx;
+  font-weight: 700;
+  color: #191815;
+}
+
+.dropdown-sub {
+  font-size: 22rpx;
+  color: #8C887D;
+}
+
+.dropdown-list {
+  max-height: 560rpx;
+}
+
+.dropdown-item {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  padding: 24rpx 28rpx;
+  border-bottom: 1rpx solid #F6F5F0;
+}
+
+.dropdown-item:last-child {
+  border-bottom: none;
+}
+
+.dropdown-item-on {
+  background-color: #FFF9DC;
+}
+
+.dropdown-item-label {
+  font-size: 28rpx;
+  color: #201E18;
+  font-weight: 500;
+}
+
+.dropdown-item-on .dropdown-item-label {
+  color: #191815;
+  font-weight: 700;
+}
+
+.dropdown-item-right {
+  gap: 14rpx;
+}
+
+.dropdown-item-count {
+  font-size: 23rpx;
+  color: #8C887D;
+}
+
+.dropdown-check {
+  width: 30rpx;
+  height: 30rpx;
 }
 
 .vendor-list {
