@@ -4,15 +4,11 @@
     :style="{
       width: size + 'rpx',
       height: size + 'rpx',
-      borderRadius: Math.round(size * 0.34) + 'rpx',
-      background: `linear-gradient(145deg, ${color}14 0%, ${color}29 100%)`,
-      border: `1.5rpx solid ${color}26`,
-      boxShadow: `0 8rpx 18rpx -6rpx ${color}42, inset 0 2rpx 3rpx rgba(255, 255, 255, 0.88)`,
     }"
   >
     <image
       class="symbol-icon"
-      :style="{ width: Math.round(size * 0.68) + 'rpx', height: Math.round(size * 0.68) + 'rpx' }"
+      :style="{ width: Math.round(size * 0.94) + 'rpx', height: Math.round(size * 0.94) + 'rpx' }"
       :src="icon"
       mode="aspectFit"
     />
@@ -23,11 +19,12 @@
 withDefaults(
   defineProps<{
     icon: string
-    color: string
+    color?: string
     size?: number
   }>(),
   {
-    size: 82,
+    color: '',
+    size: 80,
   },
 )
 </script>
@@ -42,7 +39,7 @@ withDefaults(
 }
 
 .symbol-badge:active {
-  transform: scale(0.93);
+  transform: scale(0.92);
 }
 
 .symbol-icon {

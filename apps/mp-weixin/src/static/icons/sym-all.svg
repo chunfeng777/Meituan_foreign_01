@@ -1,11 +1,21 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
   <defs>
-    <linearGradient id="g1" x1="0%" y1="0%" x2="100%" y2="100%">
+    <linearGradient id="a1" x1="0%" y1="0%" x2="100%" y2="100%">
       <stop offset="0%" stop-color="#818CF8"/><stop offset="100%" stop-color="#4F46E5"/>
     </linearGradient>
+    <linearGradient id="a2" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FDE047"/><stop offset="100%" stop-color="#F59E0B"/>
+    </linearGradient>
+    <linearGradient id="a3" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#34D399"/><stop offset="100%" stop-color="#059669"/>
+    </linearGradient>
+    <linearGradient id="a4" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FB7185"/><stop offset="100%" stop-color="#E11D48"/>
+    </linearGradient>
   </defs>
-  <rect x="9" y="9" width="13" height="13" rx="4" fill="url(#g1)"/>
-  <rect x="26.5" y="8.5" width="12.5" height="12.5" rx="4" transform="rotate(12 32.7 14.7)" fill="#F59E0B"/>
-  <rect x="9" y="26" width="13" height="13" rx="4" fill="#A5B4FC"/>
-  <rect x="26" y="26" width="13" height="13" rx="4" fill="url(#g1)"/>
+  <ellipse cx="24" cy="43" rx="14" ry="2.4" fill="#4F46E5" fill-opacity=".14"/>
+  <rect x="7.5" y="8" width="14.5" height="14.5" rx="4.5" fill="url(#a1)"/>
+  <rect x="26.5" y="7.5" width="14" height="14" rx="4.5" transform="rotate(11 33.5 14.5)" fill="url(#a2)"/>
+  <rect x="7.5" y="26" width="14.5" height="14.5" rx="4.5" fill="url(#a3)"/>
+  <rect x="26" y="26" width="14.5" height="14.5" rx="4.5" fill="url(#a4)"/>
 </svg>
