@@ -24,6 +24,60 @@
         -webkit-text-size-adjust: 100%;
         -ms-text-size-adjust: 100%;
       }
+
+      /* 全局隐藏浏览器滚动条 */
+      *,
+      html,
+      body {
+        scrollbar-width: none;
+        -ms-overflow-style: none;
+      }
+      *::-webkit-scrollbar,
+      html::-webkit-scrollbar,
+      body::-webkit-scrollbar {
+        display: none;
+        width: 0;
+        height: 0;
+      }
+
+      /* 桌面宽屏自动以 393px 手机宽度居中显示，真机手机端(<520px)全屏自适应 */
+      @media (min-width: 520px) {
+        html {
+          font-size: 16.768px !important;
+          background-color: #ECEAE3;
+        }
+        body {
+          background-color: #ECEAE3;
+        }
+        #app,
+        uni-app {
+          width: 393px !important;
+          max-width: 393px !important;
+          min-height: 100vh;
+          margin: 0 auto !important;
+          position: relative;
+          background-color: #F7F7F3;
+          box-shadow: 0 0 48px rgba(32, 30, 24, 0.12);
+        }
+        .main-tabbar,
+        .market-tabbar,
+        .sheet-mask,
+        .dir-veil,
+        .shop-dock,
+        .dish-dock,
+        .checkout-dock,
+        .pdp-dock,
+        .deal-dock,
+        .contact-dock,
+        .rx-dock,
+        .cart-checkout-bar {
+          width: 393px !important;
+          max-width: 393px !important;
+          left: 50% !important;
+          right: auto !important;
+          transform: translateX(-50%);
+        }
+      }
     </style>
     <script>
       ;(function () {
