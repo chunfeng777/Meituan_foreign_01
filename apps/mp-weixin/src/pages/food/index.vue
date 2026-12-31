@@ -65,17 +65,26 @@
           </view>
         </view>
 
-        <!-- 淘宝闪购风横向图标分类栏 + 右侧固定全部分类展开按钮 -->
+        <!-- 淘宝闪购风横向图标分类栏：左侧固定「全部」+ 中间可左右滑动 + 右侧固定全部分类展开按钮 -->
         <view class="fcat-strip">
+          <view
+            v-if="allFoodCategory"
+            class="fcat-pill fcat-pill-fixed"
+            :class="{ 'fcat-pill-on': foodKind === allFoodCategory.id }"
+            @tap="selectFoodKind(allFoodCategory.id)"
+          >
+            <image class="fcat-ic" :src="allFoodCategory.icon" mode="aspectFit" />
+            <text class="fcat-name">{{ allFoodCategory.name }}</text>
+          </view>
           <scroll-view
             scroll-x
             class="fcat-scroll"
-            :scroll-into-view="'fcat-' + foodKind"
+            :scroll-into-view="scrollIntoFoodCat"
             :show-scrollbar="false"
           >
             <view class="fcat-row">
               <view
-                v-for="cat in foodCategories"
+                v-for="cat in scrollableFoodCategories"
                 :id="'fcat-' + cat.id"
                 :key="cat.id"
                 class="fcat-pill"
@@ -240,6 +249,9 @@ const channelAnimKey = ref(0)
 const slideDir = ref<'left' | 'right'>('right')
 
 const foodCategories = appApi.getFoodCategoriesSync()
+const allFoodCategory = foodCategories[0]
+const scrollableFoodCategories = foodCategories.slice(1)
+const scrollIntoFoodCat = computed(() => (foodKind.value > 0 ? `fcat-${foodKind.value}` : ''))
 const merchants = appApi.getMerchantsSync().slice(0, 3)
 
 const marketCartCount = computed(() => getMerchantBasketCount(3))
@@ -444,7 +456,13 @@ function noop() {
   flex-direction: row;
   align-items: center;
   padding: 14rpx 20rpx 6rpx 24rpx;
-  gap: 10rpx;
+  gap: 12rpx;
+}
+
+.fcat-pill-fixed {
+  position: relative;
+  z-index: 2;
+  box-shadow: 6rpx 0 12rpx rgba(255, 236, 122, 0.45), 0 3rpx 10rpx rgba(36, 29, 9, 0.04);
 }
 
 .fcat-scroll {
@@ -456,7 +474,7 @@ function noop() {
   display: flex;
   flex-direction: row;
   align-items: center;
-  gap: 14rpx;
+  gap: 12rpx;
   padding-right: 12rpx;
 }
 
