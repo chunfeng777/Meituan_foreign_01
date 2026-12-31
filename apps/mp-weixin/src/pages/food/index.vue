@@ -25,8 +25,18 @@
           超市便利
         </view>
         <view
+          class="mode-btn"
+          :class="{ 'mode-btn-sel': appStore.foodChannelMode === 2 }"
+          @tap="switchChannel(2)"
+        >
+          药房配送
+        </view>
+        <view
           class="mode-underline"
-          :class="{ 'mode-underline-second': appStore.foodChannelMode === 1 }"
+          :class="{
+            'mode-underline-second': appStore.foodChannelMode === 1,
+            'mode-underline-third': appStore.foodChannelMode === 2,
+          }"
         />
       </view>
     </view>
@@ -130,7 +140,7 @@
       </view>
 
       <!-- 超市便利频道 -->
-      <view v-else>
+      <view v-else-if="appStore.foodChannelMode === 1">
         <MarketHomeView
           v-if="appStore.marketTabIndex === 0"
           @open-category="onOpenMarketCategory"
@@ -151,16 +161,22 @@
           @open-market-cart="appStore.marketTabIndex = 2"
         />
       </view>
+
+      <!-- 药房配送频道 -->
+      <view v-else>
+        <PharmacyListView />
+        <view class="safe-bottom-spacer" />
+      </view>
     </view>
 
-    <!-- 底部导航：美食外卖使用主程序 5 底栏；超市便利使用超市独立 4 底栏 -->
-    <MainTabBar v-if="appStore.foodChannelMode === 0" :current="2" />
+    <!-- 底部导航：超市便利使用超市独立 4 底栏；美食外卖与药房配送使用主程序 5 底栏 -->
     <MarketTabBar
-      v-else
+      v-if="appStore.foodChannelMode === 1"
       :current="appStore.marketTabIndex"
       :cart-count="marketCartCount"
       @change="onMarketTabChange"
     />
+    <MainTabBar v-else :current="2" />
 
     <GlobalSheets />
   </view>
@@ -177,6 +193,7 @@ import MarketHomeView from '../../components/MarketHomeView.vue'
 import MarketTabBar from '../../components/MarketTabBar.vue'
 import MineView from '../../components/MineView.vue'
 import NavHeader from '../../components/NavHeader.vue'
+import PharmacyListView from '../../components/PharmacyListView.vue'
 import PricePair from '../../components/PricePair.vue'
 import { appStore, getMerchantBasketCount, navigateToTab } from '../../stores/app'
 import type { CatalogItem } from '../../types/domain'
@@ -220,9 +237,9 @@ const filteredVendors = computed(() => {
     .filter((entry) => entry.dishes.length > 0)
 })
 
-function switchChannel(next: 0 | 1) {
+function switchChannel(next: 0 | 1 | 2) {
   if (appStore.foodChannelMode === next) return
-  slideDir.value = next === 1 ? 'right' : 'left'
+  slideDir.value = next > appStore.foodChannelMode ? 'right' : 'left'
   appStore.foodChannelMode = next
   if (next === 1) {
     appStore.marketTabIndex = 0
@@ -238,6 +255,10 @@ function onChannelBack() {
       appStore.marketExpanded = false
       return
     }
+    switchChannel(0)
+    return
+  }
+  if (appStore.foodChannelMode === 2) {
     switchChannel(0)
     return
   }
@@ -331,6 +352,10 @@ function noop() {
 
 .mode-underline-second {
   transform: translateX(186rpx);
+}
+
+.mode-underline-third {
+  transform: translateX(372rpx);
 }
 
 .channel-stage {

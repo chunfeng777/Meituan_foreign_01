@@ -13,8 +13,8 @@ export interface AppState {
   // 当前地址与支付偏好
   addressIndex: number
   payMethod: PaymentMethod
-  // 外卖频道状态：0 美食外卖，1 超市便利
-  foodChannelMode: 0 | 1
+  // 外卖频道状态：0 美食外卖，1 超市便利，2 药房配送
+  foodChannelMode: 0 | 1 | 2
   // 超市底栏索引：0 首页，1 分类，2 购物车，3 我的
   marketTabIndex: 0 | 1 | 2 | 3
   // 超市分类页状态
